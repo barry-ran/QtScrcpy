@@ -4,6 +4,86 @@
 <context>
     <name>Dialog</name>
     <message>
+        <source>Connections</source>
+        <translation>Connections</translation>
+    </message>
+    <message>
+        <source>Wireless debugging</source>
+        <translation>Wireless debugging</translation>
+    </message>
+    <message>
+        <source>Discover devices</source>
+        <translation>Discover devices</translation>
+    </message>
+    <message>
+        <source>Pair with code</source>
+        <translation>Pair with code</translation>
+    </message>
+    <message>
+        <source>ADB executable was not found.</source>
+        <translation>ADB executable was not found.</translation>
+    </message>
+    <message>
+        <source>Discovering wireless debugging devices…</source>
+        <translation>Discovering wireless debugging devices…</translation>
+    </message>
+    <message>
+        <source>No wireless debugging devices found. Check the phone and network.</source>
+        <translation>No wireless debugging devices found. Check the phone and network.</translation>
+    </message>
+    <message>
+        <source>Select a device</source>
+        <translation>Select a device</translation>
+    </message>
+    <message>
+        <source>Pairing address and port</source>
+        <translation>Pairing address and port</translation>
+    </message>
+    <message>
+        <source>Enter a valid pairing address and port.</source>
+        <translation>Enter a valid pairing address and port.</translation>
+    </message>
+    <message>
+        <source>Six-digit pairing code</source>
+        <translation>Six-digit pairing code</translation>
+    </message>
+    <message>
+        <source>Enter the six digits displayed on the phone.</source>
+        <translation>Enter the six digits displayed on the phone.</translation>
+    </message>
+    <message>
+        <source>Pairing with the selected device…</source>
+        <translation>Pairing with the selected device…</translation>
+    </message>
+    <message>
+        <source>Paired. Discover devices to select the current connection port.</source>
+        <translation>Paired. Discover devices to select the current connection port.</translation>
+    </message>
+    <message>
+        <source>Pairing failed. Check the address, port and current code.</source>
+        <translation>Pairing failed. Check the address, port and current code.</translation>
+    </message>
+    <message>
+        <source>Audio</source>
+        <translation>Audio</translation>
+    </message>
+    <message>
+        <source>Diagnostics</source>
+        <translation>Diagnostics</translation>
+    </message>
+    <message>
+        <source>Hide IME</source>
+        <translation>Hide IME</translation>
+    </message>
+    <message>
+        <source>Fallback IME</source>
+        <translation>Fallback IME</translation>
+    </message>
+    <message>
+        <source>Local IME</source>
+        <translation>Local IME</translation>
+    </message>
+    <message>
         <source>show</source>
         <translation>show</translation>
     </message>
@@ -292,12 +372,351 @@
         <translation>Configuration saved</translation>
     </message>
     <message>
-        <source>The settings were saved to config.ini. Restart QtScrcpy for all changes to take effect.</source>
-        <translation>The settings were saved to config.ini. Restart QtScrcpy for all changes to take effect.</translation>
-    </message>
-    <message>
         <source>Open directory failed</source>
         <translation>Open directory failed</translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <translation>Light</translation>
+    </message>
+    <message>
+        <source>Dark</source>
+        <translation>Dark</translation>
+    </message>
+    <message>
+        <source>Theme</source>
+        <translation>Theme</translation>
+    </message>
+    <message>
+        <source>The theme is applied immediately. Restart QtScrcpy for the other settings to take effect.</source>
+        <translation>The theme is applied immediately. Restart QtScrcpy for the other settings to take effect.</translation>
+    </message>
+    <message>
+        <source>Ready to connect.</source>
+        <translation>Ready to connect.</translation>
+    </message>
+    <message>
+        <source>Open Diagnostics</source>
+        <translation>Open Diagnostics</translation>
+    </message>
+    <message>
+        <source>No device selected. Open Diagnostics for details.</source>
+        <translation>No device selected. Open Diagnostics for details.</translation>
+    </message>
+    <message>
+        <source>Connecting to %1…</source>
+        <translation>Connecting to %1…</translation>
+    </message>
+    <message>
+        <source>Starting the phone server and opening video/control channels…</source>
+        <translation>Starting the phone server and opening video/control channels…</translation>
+    </message>
+    <message>
+        <source>Checking phone compatibility…</source>
+        <translation>Checking phone compatibility…</translation>
+    </message>
+    <message>
+        <source>The connection failed. Open Diagnostics for details.</source>
+        <translation>The connection failed. Open Diagnostics for details.</translation>
+    </message>
+    <message>
+        <source>Connection to %1 failed. Open Diagnostics for details.</source>
+        <translation>Connection to %1 failed. Open Diagnostics for details.</translation>
+    </message>
+    <message>
+        <source>Connected to %1. Opening the mirror window…</source>
+        <translation>Connected to %1. Opening the mirror window…</translation>
+    </message>
+    <message>
+        <source>Now displaying %1 (%2).</source>
+        <translation>Now displaying %1 (%2).</translation>
+    </message>
+    <message>
+        <source>The phone is already connected.</source>
+        <translation>The phone is already connected.</translation>
+    </message>
+    <message>
+        <source>Preparing USB connection…</source>
+        <translation>Preparing USB connection…</translation>
+    </message>
+    <message>
+        <source>Discovering connected USB devices…</source>
+        <translation>Discovering connected USB devices…</translation>
+    </message>
+    <message>
+        <source>No USB device found. Open Diagnostics for details.</source>
+        <translation>No USB device found. Open Diagnostics for details.</translation>
+    </message>
+    <message>
+        <source>No USB device found.</source>
+        <translation>No USB device found.</translation>
+    </message>
+    <message>
+        <source>Preparing wireless connection…</source>
+        <translation>Preparing wireless connection…</translation>
+    </message>
+    <message>
+        <source>Reading the phone IP address…</source>
+        <translation>Reading the phone IP address…</translation>
+    </message>
+    <message>
+        <source>Enabling wireless ADB…</source>
+        <translation>Enabling wireless ADB…</translation>
+    </message>
+    <message>
+        <source>Connecting to the phone over Wi-Fi…</source>
+        <translation>Connecting to the phone over Wi-Fi…</translation>
+    </message>
+    <message>
+        <source>Discovering the wireless phone connection…</source>
+        <translation>Discovering the wireless phone connection…</translation>
+    </message>
+    <message>
+        <source>No wireless device found. Open Diagnostics for details.</source>
+        <translation>No wireless device found. Open Diagnostics for details.</translation>
+    </message>
+    <message>
+        <source>No wireless device found.</source>
+        <translation>No wireless device found.</translation>
+    </message>
+</context>
+<context>
+    <name>KeyMapEditor</name>
+    <message>
+        <source>Walk to joystick edge</source>
+        <translation>Walk to joystick edge</translation>
+    </message>
+    <message>
+        <source>Sprint gap (px)</source>
+        <translation>Sprint gap (px)</translation>
+    </message>
+    <message>
+        <source>Drag the sprint handle or enter the gap in preview pixels.</source>
+        <translation>Drag the sprint handle or enter the gap in preview pixels.</translation>
+    </message>
+    <message>
+        <source>The sprint gap must be zero or greater.</source>
+        <translation>The sprint gap must be zero or greater.</translation>
+    </message>
+    <message>
+        <source>Use physical key positions</source>
+        <translation>Use physical key positions</translation>
+    </message>
+    <message>
+        <source>Marker opacity (%)</source>
+        <translation>Marker opacity (%)</translation>
+    </message>
+    <message>
+        <source>Free look opacity (%)</source>
+        <translation>Free look opacity (%)</translation>
+    </message>
+    <message>
+        <source>The sprint handle must be within the joystick radius.</source>
+        <translation>The sprint handle must be within the joystick radius.</translation>
+    </message>
+    <message>
+        <source>Marker size (%)</source>
+        <translation>Marker size (%)</translation>
+    </message>
+    <message>
+        <source>Up</source>
+        <translation>Up</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <translation>Left</translation>
+    </message>
+    <message>
+        <source>Down</source>
+        <translation>Down</translation>
+    </message>
+    <message>
+        <source>Right</source>
+        <translation>Right</translation>
+    </message>
+    <message>
+        <source>Drag a control onto the phone image. Select a marker or a list item to edit it.</source>
+        <translation>Drag a control onto the phone image. Select a marker or a list item to edit it.</translation>
+    </message>
+    <message>
+        <source>Tap</source>
+        <translation>Tap</translation>
+    </message>
+    <message>
+        <source>Double tap</source>
+        <translation>Double tap</translation>
+    </message>
+    <message>
+        <source>Multiple taps</source>
+        <translation>Multiple taps</translation>
+    </message>
+    <message>
+        <source>Swipe</source>
+        <translation>Swipe</translation>
+    </message>
+    <message>
+        <source>Joystick</source>
+        <translation>Joystick</translation>
+    </message>
+    <message>
+        <source>Mouse look</source>
+        <translation>Mouse look</translation>
+    </message>
+    <message>
+        <source>Android key</source>
+        <translation>Android key</translation>
+    </message>
+    <message>
+        <source>Mapped controls</source>
+        <translation>Mapped controls</translation>
+    </message>
+    <message>
+        <source>Remove control</source>
+        <translation>Remove control</translation>
+    </message>
+    <message>
+        <source>A mapping must be a JSON object.</source>
+        <translation>A mapping must be a JSON object.</translation>
+    </message>
+    <message>
+        <source>Unknown control</source>
+        <translation>Unknown control</translation>
+    </message>
+    <message>
+        <source>%1 (%2)</source>
+        <translation>%1 (%2)</translation>
+    </message>
+    <message>
+        <source>End</source>
+        <translation>End</translation>
+    </message>
+    <message>
+        <source>%1 · 1</source>
+        <translation>%1 · 1</translation>
+    </message>
+    <message>
+        <source>Mapping switch key</source>
+        <translation>Mapping switch key</translation>
+    </message>
+    <message>
+        <source>Comment</source>
+        <translation>Comment</translation>
+    </message>
+    <message>
+        <source>Binding</source>
+        <translation>Binding</translation>
+    </message>
+    <message>
+        <source>Toggle mouse look</source>
+        <translation>Toggle mouse look</translation>
+    </message>
+    <message>
+        <source>Android key code</source>
+        <translation>Android key code</translation>
+    </message>
+    <message>
+        <source>Swipe speed</source>
+        <translation>Swipe speed</translation>
+    </message>
+    <message>
+        <source>Start delay (ms)</source>
+        <translation>Start delay (ms)</translation>
+    </message>
+    <message>
+        <source>Record</source>
+        <translation>Record</translation>
+    </message>
+    <message>
+        <source>Record %1</source>
+        <translation>Record %1</translation>
+    </message>
+    <message>
+        <source>Press a key, or click the binding field with a mouse button.</source>
+        <translation>Press a key, or click the binding field with a mouse button.</translation>
+    </message>
+    <message>
+        <source>Tap %1</source>
+        <translation>Tap %1</translation>
+    </message>
+    <message>
+        <source>Selected tap</source>
+        <translation>Selected tap</translation>
+    </message>
+    <message>
+        <source>Tap delay (ms)</source>
+        <translation>Tap delay (ms)</translation>
+    </message>
+    <message>
+        <source>Add tap</source>
+        <translation>Add tap</translation>
+    </message>
+    <message>
+        <source>Remove tap</source>
+        <translation>Remove tap</translation>
+    </message>
+    <message>
+        <source>Horizontal speed ratio</source>
+        <translation>Horizontal speed ratio</translation>
+    </message>
+    <message>
+        <source>Vertical speed ratio</source>
+        <translation>Vertical speed ratio</translation>
+    </message>
+    <message>
+        <source>Enable free look</source>
+        <translation>Enable free look</translation>
+    </message>
+    <message>
+        <source>Free look binding</source>
+        <translation>Free look binding</translation>
+    </message>
+    <message>
+        <source>%1 binding</source>
+        <translation>%1 binding</translation>
+    </message>
+    <message>
+        <source>%1 distance</source>
+        <translation>%1 distance</translation>
+    </message>
+    <message>
+        <source>Hold to sprint</source>
+        <translation>Hold to sprint</translation>
+    </message>
+    <message>
+        <source>Sprint binding</source>
+        <translation>Sprint binding</translation>
+    </message>
+    <message>
+        <source>Set a valid mapping switch key.</source>
+        <translation>Set a valid mapping switch key.</translation>
+    </message>
+    <message>
+        <source>Set a valid free look binding.</source>
+        <translation>Set a valid free look binding.</translation>
+    </message>
+    <message>
+        <source>Set a valid %1 binding on joystick %2.</source>
+        <translation>Set a valid %1 binding on joystick %2.</translation>
+    </message>
+    <message>
+        <source>The sprint key must differ from the joystick direction keys.</source>
+        <translation>The sprint key must differ from the joystick direction keys.</translation>
+    </message>
+    <message>
+        <source>Set a sprint keyboard binding that differs from the mapping switch key.</source>
+        <translation>Set a sprint keyboard binding that differs from the mapping switch key.</translation>
+    </message>
+    <message>
+        <source>The sprint distance multiplier must be greater than 1.</source>
+        <translation>The sprint distance multiplier must be greater than 1.</translation>
+    </message>
+    <message>
+        <source>Set a valid binding on control %1.</source>
+        <translation>Set a valid binding on control %1.</translation>
+    </message>
+    <message>
+        <source>Add at least one tap to control %1.</source>
+        <translation>Add at least one tap to control %1.</translation>
     </message>
 </context>
 <context>
@@ -313,6 +732,52 @@
     <message>
         <source>Profile:</source>
         <translation>Profile:</translation>
+    </message>
+    <message>
+        <source>MTK Encoder</source>
+        <translation>MTK Encoder</translation>
+    </message>
+    <message>
+        <source>This feature is for MediaTek (MTK) devices only.
+Using on non-MTK devices may cause encoding failure or visual artifacts.</source>
+        <translation>This feature is for MediaTek (MTK) devices only.
+Using on non-MTK devices may cause encoding failure or visual artifacts.</translation>
+    </message>
+    <message>
+        <source>Game Mode (20Mbps, QP≤28)</source>
+        <translation>Game Mode (20Mbps, QP≤28)</translation>
+    </message>
+    <message>
+        <source>VBR + hard QP cap at 28 + short GOP. The strongest anti-blur shield for real-time gaming.</source>
+        <translation>VBR + hard QP cap at 28 + short GOP. The strongest anti-blur shield for real-time gaming.</translation>
+    </message>
+    <message>
+        <source>VBR + QP cap at 28 + short GOP (5 frames). Hard ceiling blocks Sticky QP completely — best for real-time gaming.</source>
+        <translation>VBR + QP cap at 28 + short GOP (5 frames). Hard ceiling blocks Sticky QP completely — best for real-time gaming.</translation>
+    </message>
+    <message>
+        <source>Balanced (8Mbps, QP≤35)</source>
+        <translation>Balanced (8Mbps, QP≤35)</translation>
+    </message>
+    <message>
+        <source>Standard anti-blur protection with optimal visual quality. Recommended for daily use.</source>
+        <translation>Standard anti-blur protection with optimal visual quality. Recommended for daily use.</translation>
+    </message>
+    <message>
+        <source>VBR + QP cap at 35 + standard GOP. Matches default visual quality while preventing QP runaway. Ideal for daily use.</source>
+        <translation>VBR + QP cap at 35 + standard GOP. Matches default visual quality while preventing QP runaway. Ideal for daily use.</translation>
+    </message>
+    <message>
+        <source>Power Saver (4Mbps, QP≤35)</source>
+        <translation>Power Saver (4Mbps, QP≤35)</translation>
+    </message>
+    <message>
+        <source>Maximum power saving: low-power ME + single ref frame. Saves most encoder power for non-gaming scenarios.</source>
+        <translation>Maximum power saving: low-power ME + single ref frame. Saves most encoder power for non-gaming scenarios.</translation>
+    </message>
+    <message>
+        <source>VBR + QP cap at 35 + disabled visual optimizations + low-power ME + single ref frame. Maximum power saving for non-intensive scenarios.</source>
+        <translation>VBR + QP cap at 35 + disabled visual optimizations + low-power ME + single ref frame. Maximum power saving for non-intensive scenarios.</translation>
     </message>
 </context>
 <context>
@@ -348,6 +813,109 @@
     <message>
         <source>You can contact me with telegram &lt;https://t.me/+Ylf_5V_rDCMyODQ1&gt;</source>
         <translation>You can contact me with telegram &lt;https://t.me/+Ylf_5V_rDCMyODQ1&gt;</translation>
+    </message>
+</context>
+<context>
+    <name>Server</name>
+    <message>
+        <source>ADB delivered an invalid connection.</source>
+        <translation>ADB delivered an invalid connection.</translation>
+    </message>
+    <message>
+        <source>Video channel connected. Waiting for display information and the control channel.</source>
+        <translation>Video channel connected. Waiting for display information and the control channel.</translation>
+    </message>
+    <message>
+        <source>The video channel closed during startup.</source>
+        <translation>The video channel closed during startup.</translation>
+    </message>
+    <message>
+        <source>Control channel connected.</source>
+        <translation>Control channel connected.</translation>
+    </message>
+    <message>
+        <source>The control channel closed during startup.</source>
+        <translation>The control channel closed during startup.</translation>
+    </message>
+    <message>
+        <source>The phone sent invalid display information.</source>
+        <translation>The phone sent invalid display information.</translation>
+    </message>
+    <message>
+        <source>Display information received (%1 x %2).</source>
+        <translation>Display information received (%1 x %2).</translation>
+    </message>
+    <message>
+        <source>Connected. Video and control are ready.</source>
+        <translation>Connected. Video and control are ready.</translation>
+    </message>
+    <message>
+        <source>Reverse connection failed: %1</source>
+        <translation>Reverse connection failed: %1</translation>
+    </message>
+    <message>
+        <source>Connecting: sending the screen server to the phone.</source>
+        <translation>Connecting: sending the screen server to the phone.</translation>
+    </message>
+    <message>
+        <source>ADB started the phone server. Waiting for the first Reverse channel.</source>
+        <translation>ADB started the phone server. Waiting for the first Reverse channel.</translation>
+    </message>
+    <message>
+        <source>ADB started the phone server. Connecting to the Forward channels.</source>
+        <translation>ADB started the phone server. Connecting to the Forward channels.</translation>
+    </message>
+    <message>
+        <source>The phone did not open a video channel before the startup deadline.</source>
+        <translation>The phone did not open a video channel before the startup deadline.</translation>
+    </message>
+    <message>
+        <source>Display information and the control channel did not arrive in time.</source>
+        <translation>Display information and the control channel did not arrive in time.</translation>
+    </message>
+    <message>
+        <source>The video channel opened, but display information did not arrive in time.</source>
+        <translation>The video channel opened, but display information did not arrive in time.</translation>
+    </message>
+    <message>
+        <source>Display information arrived, but the control channel did not open in time.</source>
+        <translation>Display information arrived, but the control channel did not open in time.</translation>
+    </message>
+    <message>
+        <source>Server file ready. Preparing the ADB Reverse tunnel.</source>
+        <translation>Server file ready. Preparing the ADB Reverse tunnel.</translation>
+    </message>
+    <message>
+        <source>Preparing the ADB Forward tunnel.</source>
+        <translation>Preparing the ADB Forward tunnel.</translation>
+    </message>
+    <message>
+        <source>Tunnel ready. Starting the server on the phone.</source>
+        <translation>Tunnel ready. Starting the server on the phone.</translation>
+    </message>
+    <message>
+        <source>Could not start the current ADB connection step.</source>
+        <translation>Could not start the current ADB connection step.</translation>
+    </message>
+    <message>
+        <source>Forward channels are not ready. Restarting the phone server once.</source>
+        <translation>Forward channels are not ready. Restarting the phone server once.</translation>
+    </message>
+    <message>
+        <source>Forward connection failed: the video and control channels did not become ready.</source>
+        <translation>Forward connection failed: the video and control channels did not become ready.</translation>
+    </message>
+    <message>
+        <source>ADB could not create a Reverse tunnel. Trying Forward.</source>
+        <translation>ADB could not create a Reverse tunnel. Trying Forward.</translation>
+    </message>
+    <message>
+        <source>ADB could not start the server process.</source>
+        <translation>ADB could not start the server process.</translation>
+    </message>
+    <message>
+        <source>The server process exited before both channels were ready.</source>
+        <translation>The server process exited before both channels were ready.</translation>
     </message>
 </context>
 <context>
@@ -439,6 +1007,78 @@
 </context>
 <context>
     <name>VideoForm</name>
+    <message>
+        <source>Phone window opacity (%1%)</source>
+        <translation>Phone window opacity (%1%)</translation>
+    </message>
+    <message>
+        <source>Show key labels during play</source>
+        <translation>Show key labels during play</translation>
+    </message>
+    <message>
+        <source>Key mappings</source>
+        <translation>Key mappings</translation>
+    </message>
+    <message>
+        <source>Edit key mappings (Ctrl+Shift+K)</source>
+        <translation>Edit key mappings (Ctrl+Shift+K)</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Done</translation>
+    </message>
+    <message>
+        <source>New</source>
+        <translation>New</translation>
+    </message>
+    <message>
+        <source>Open Keymap Directory</source>
+        <translation>Open Keymap Directory</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation>Refresh</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Save</translation>
+    </message>
+    <message>
+        <source>Discard unsaved changes to the key mapping?</source>
+        <translation>Discard unsaved changes to the key mapping?</translation>
+    </message>
+    <message>
+        <source>No mapping</source>
+        <translation>No mapping</translation>
+    </message>
+    <message>
+        <source>Unsaved mapping</source>
+        <translation>Unsaved mapping</translation>
+    </message>
+    <message>
+        <source>Could not read the key mapping %1.</source>
+        <translation>Could not read the key mapping %1.</translation>
+    </message>
+    <message>
+        <source>New key mapping</source>
+        <translation>New key mapping</translation>
+    </message>
+    <message>
+        <source>Mapping name</source>
+        <translation>Mapping name</translation>
+    </message>
+    <message>
+        <source>Enter a valid file name.</source>
+        <translation>Enter a valid file name.</translation>
+    </message>
+    <message>
+        <source>A key mapping with this name already exists.</source>
+        <translation>A key mapping with this name already exists.</translation>
+    </message>
+    <message>
+        <source>Could not save the key mapping %1.</source>
+        <translation>Could not save the key mapping %1.</translation>
+    </message>
     <message>
         <source>file does not exist</source>
         <translation>file does not exist</translation>
@@ -565,20 +1205,12 @@
         <translation>screen-off</translation>
     </message>
     <message>
-        <source>apply</source>
-        <translation>apply</translation>
-    </message>
-    <message>
         <source>max size:</source>
         <translation>max size:</translation>
     </message>
     <message>
         <source>always on top</source>
         <translation>always on top</translation>
-    </message>
-    <message>
-        <source>refresh script</source>
-        <translation>refresh script</translation>
     </message>
     <message>
         <source>get device IP</source>

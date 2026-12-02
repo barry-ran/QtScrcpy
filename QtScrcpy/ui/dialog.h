@@ -26,6 +26,9 @@ class QLineEdit;
 class QCheckBox;
 class QGroupBox;
 class QPushButton;
+class QProgressBar;
+class QLabel;
+class QTabWidget;
 class QSpinBox;
 class Dialog : public QWidget
 {
@@ -58,8 +61,6 @@ private slots:
     void on_stopAdbBtn_clicked();
     void on_clearOut_clicked();
     void on_stopAllServerBtn_clicked();
-    void on_refreshGameScriptBtn_clicked();
-    void on_applyScriptBtn_clicked();
     void on_recordScreenCheck_clicked(bool checked);
     void on_usbConnectBtn_clicked();
     void on_wifiConnectBtn_clicked();
@@ -90,7 +91,6 @@ private:
     void updateBootConfig(bool toView = true);
     void execAdbCmd();
     void delayMs(int ms);
-    QString getGameScript(const QString &fileName);
     void slotActivated(QSystemTrayIcon::ActivationReason reason);
     int findDeviceFromeSerialBox(bool wifi);
     quint32 getBitRate();
@@ -110,6 +110,14 @@ private:
 
     void showPortEditMenu(const QPoint &pos);
     void syncPresetLevelToUi();
+    void beginConnectionAttempt(const QString &serial, const QString &status);
+    void updateConnectionStatus(const QString &status);
+    void finishConnectionAttempt(const QString &status);
+    void failConnectionAttempt(const QString &serial, const QString &failureMessage = QString());
+    QString connectionDeviceLabel(const QString &serial);
+    bool focusExistingDeviceWindow(const QString &serial);
+    void startServerForSelectedDevice();
+    void requestDeviceConnection(const qsc::DeviceParams &params);
 
 protected:
     void closeEvent(QCloseEvent *event);
@@ -120,6 +128,7 @@ private:
     QSystemTrayIcon *m_hideIcon;
     QGroupBox *m_advancedDisplayGroup = nullptr;
     QComboBox *m_configLanguageBox = nullptr;
+    QComboBox *m_configThemeBox = nullptr;
     QLineEdit *m_configTitleEdit = nullptr;
     QLineEdit *m_configPushPathEdit = nullptr;
     QSpinBox *m_configMaxFpsSpin = nullptr;
@@ -149,6 +158,13 @@ private:
     quint32 m_prevBitRate = 2000000;
     int m_prevMaxSizeIndex = 0;
     QPointer<PresetConfigDialog> m_presetDialog;
+    QLabel *m_connectionStatusLabel = nullptr;
+    QProgressBar *m_connectionProgressBar = nullptr;
+    QPushButton *m_connectionDiagnosticsButton = nullptr;
+    QTabWidget *m_configTabs = nullptr;
+    QWidget *m_diagnosticsPage = nullptr;
+    bool m_connectionInProgress = false;
+    QString m_pendingConnectionSerial;
 };
 
 #endif // DIALOG_H

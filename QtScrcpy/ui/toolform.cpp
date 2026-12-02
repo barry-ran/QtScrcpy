@@ -1,4 +1,12 @@
 #include <QDebug>
+#include <QLabel>
+#include <QMenu>
+#include <QPushButton>
+#include <QSignalBlocker>
+#include <QSlider>
+#include <QVBoxLayout>
+#include <QWidgetAction>
+#include "config.h"
 #include <QHideEvent>
 #include <QMouseEvent>
 #include <QShowEvent>
@@ -9,15 +17,56 @@
 #include "videoform.h"
 #include "../groupcontroller/groupcontroller.h"
 
-ToolForm::ToolForm(QWidget *adsorbWidget, AdsorbPositions adsorbPos) : MagneticWidget(adsorbWidget, adsorbPos), ui(new Ui::ToolForm)
+ToolForm::ToolForm(VideoForm *videoForm) : QWidget(videoForm), ui(new Ui::ToolForm), m_videoForm(videoForm)
 {
     ui->setupUi(this);
-    setWindowFlags(windowFlags() | Qt::FramelessWindowHint);
+
     //setWindowFlags(windowFlags() & ~Qt::WindowMinMaxButtonsHint);
 
     updateGroupControl();
 
     initStyle();
+    ui->verticalLayout->setContentsMargins(6, 8, 6, 8);
+    ui->verticalLayout->setSpacing(4);
+    auto *opacity = new QPushButton(this);
+    opacity->setMenu(new QMenu(opacity));
+    opacity->setAccessibleName(VideoForm::tr("Phone window opacity (%1%)").arg(100));
+    opacity->setToolTip(opacity->accessibleName());
+    opacity->setIcon(IconHelper::Instance()->glyphIcon(QChar(0xf043), palette().color(QPalette::ButtonText), 18));
+    opacity->setFixedSize(ui->fullScreenBtn->sizeHint().expandedTo(QSize(30, 30)));
+    ui->verticalLayout->insertWidget(2, opacity);
+    auto *action = new QWidgetAction(opacity->menu());
+    auto *body = new QWidget(opacity->menu());
+    auto *layout = new QVBoxLayout(body);
+    auto *label = new QLabel(body);
+    m_opacitySlider = new QSlider(Qt::Horizontal, body);
+    m_opacitySlider->setRange(20, 100);
+    m_opacitySlider->setMinimumWidth(180);
+    label->setBuddy(m_opacitySlider);
+    layout->addWidget(label);
+    layout->addWidget(m_opacitySlider);
+    action->setDefaultWidget(body);
+    opacity->menu()->addAction(action);
+    const auto refresh = [this, label, opacity](int value) {
+        const QString text = VideoForm::tr("Phone window opacity (%1%)").arg(value);
+        label->setText(text);
+        opacity->setAccessibleName(text);
+        opacity->setToolTip(text);
+    };
+    refresh(100);
+    connect(opacity->menu(), &QMenu::aboutToShow, this, [this, refresh] {
+        const int saved = Config::getInstance().videoWindowOpacity(m_serial);
+        const QSignalBlocker blocker(m_opacitySlider);
+        m_opacitySlider->setValue(saved);
+        refresh(saved);
+    });
+    connect(m_opacitySlider, &QSlider::valueChanged, this, [this, refresh](int value) {
+        if (m_videoForm && !m_serial.isEmpty()) {
+            m_videoForm->setWindowOpacity(value / 100.0);
+            Config::getInstance().setVideoWindowOpacity(m_serial, value);
+            refresh(value);
+        }
+    });
 }
 
 ToolForm::~ToolForm()
@@ -97,35 +146,6 @@ void ToolForm::updateGroupControl()
     GroupController::instance().updateDeviceState(m_serial);
 }
 
-void ToolForm::mousePressEvent(QMouseEvent *event)
-{
-    if (event->button() == Qt::LeftButton) {
-#if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
-        m_dragPosition = event->globalPos() - frameGeometry().topLeft();
-#else
-        m_dragPosition = event->globalPosition().toPoint() - frameGeometry().topLeft();
-#endif
-        event->accept();
-    }
-}
-
-void ToolForm::mouseReleaseEvent(QMouseEvent *event)
-{
-    Q_UNUSED(event)
-}
-
-void ToolForm::mouseMoveEvent(QMouseEvent *event)
-{
-    if (event->buttons() & Qt::LeftButton) {
-#if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
-        move(event->globalPos() - m_dragPosition);
-#else
-        move(event->globalPosition().toPoint() - m_dragPosition);
-#endif
-        event->accept();
-    }
-}
-
 void ToolForm::showEvent(QShowEvent *event)
 {
     Q_UNUSED(event)
@@ -145,7 +165,9 @@ void ToolForm::on_fullScreenBtn_clicked()
         return;
     }
 
-    dynamic_cast<VideoForm*>(parent())->switchFullScreen();
+    if (m_videoForm) {
+        m_videoForm->switchFullScreen();
+    }
 }
 
 void ToolForm::on_returnBtn_clicked()

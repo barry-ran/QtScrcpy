@@ -1,4 +1,4 @@
-﻿#ifndef CONFIG_H
+#ifndef CONFIG_H
 #define CONFIG_H
 
 #include <QObject>
@@ -54,6 +54,7 @@ public:
 
     // config
     QString getLanguage();
+    bool getDarkMode() const;
     QString getTitle();
     int getMaxFps();
     int getDesktopOpenGL();
@@ -74,6 +75,12 @@ public:
     UserBootConfig getUserBootConfig();
     void setTrayMessageShown(bool shown);
     bool getTrayMessageShown();
+    QString lastKeyMap() const;
+    bool keyMapLabelsOnly() const;
+    int videoWindowOpacity(const QString &serial) const;
+    void setVideoWindowOpacity(const QString &serial, int opacity);
+    void setKeyMapLabelsOnly(bool enabled);
+    void setLastKeyMap(const QString &name);
 
     // user data:device
     void setNickName(const QString &serial, const QString &name);

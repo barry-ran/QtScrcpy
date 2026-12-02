@@ -4,6 +4,8 @@
         <file>image/videoform/phone-h.png</file>
         <file>image/videoform/phone-v.png</file>
         <file>qss/psblack.css</file>
+        <file>qss/modern.qss</file>
+        <file>qss/dark.qss</file>
         <file>qss/psblack/add_bottom.png</file>
         <file>qss/psblack/add_left.png</file>
         <file>qss/psblack/add_right.png</file>
@@ -28,6 +30,7 @@
         <file>i18n/zh_CN.qm</file>
         <file>i18n/ja_JP.qm</file>
         <file>i18n/ko_KR.qm</file>
+        <file>i18n/ar.qm</file>
         <file>image/tray/logo.png</file>
     </qresource>
 </RCC>

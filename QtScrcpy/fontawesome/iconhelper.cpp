@@ -1,4 +1,18 @@
 #include "iconhelper.h"
+#include <QPainter>
+
+QIcon IconHelper::glyphIcon(QChar character, const QColor &color, int size) const
+{
+    QPixmap image(size, size);
+    image.fill(Qt::transparent);
+    QPainter painter(&image);
+    QFont font = iconFont;
+    font.setPixelSize(size - 2);
+    painter.setFont(font);
+    painter.setPen(color);
+    painter.drawText(image.rect(), Qt::AlignCenter, QString(character));
+    return QIcon(image);
+}
 
 IconHelper *IconHelper::_instance = 0;
 IconHelper::IconHelper(QObject *) : QObject(qApp)

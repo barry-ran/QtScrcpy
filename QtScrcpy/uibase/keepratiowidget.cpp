@@ -33,6 +33,12 @@ const QSize KeepRatioWidget::goodSize()
     return m_subWidget->size();
 }
 
+void KeepRatioWidget::setFitInside(bool enabled)
+{
+    m_fitInside = enabled;
+    adjustSubWidget();
+}
+
 void KeepRatioWidget::resizeEvent(QResizeEvent *event)
 {
     Q_UNUSED(event)
@@ -49,7 +55,11 @@ void KeepRatioWidget::adjustSubWidget()
     QPoint pos(0, 0);
     int width = 0;
     int height = 0;
-    if (m_widthHeightRatio > 1.0f) {
+    if (m_fitInside && m_widthHeightRatio > 0.0f) {
+        width = qMin(curSize.width(), static_cast<int>(curSize.height() * m_widthHeightRatio));
+        height = static_cast<int>(width / m_widthHeightRatio);
+        pos = QPoint((curSize.width() - width) / 2, (curSize.height() - height) / 2);
+    } else if (m_widthHeightRatio > 1.0f) {
         // base width
         width = curSize.width();
         height = curSize.width() / m_widthHeightRatio;

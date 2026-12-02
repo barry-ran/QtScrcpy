@@ -7,6 +7,8 @@
 #include <QMouseEvent>
 #include <QPainter>
 #include <QScreen>
+#include <QScrollArea>
+#include <QScrollBar>
 #include <QShortcut>
 #include <QStyle>
 #include <QStyleOption>
@@ -25,6 +27,7 @@
 #include "mousetap/mousetap.h"
 #include "ui_videoform.h"
 #include "videoform.h"
+#include "../groupcontroller/groupcontroller.h"
 
 #ifdef Q_OS_MACOS
 #include "metalvideowindow.h"
@@ -42,10 +45,15 @@ VideoForm::VideoForm(bool framelessWindow, bool skin, bool showToolbar, int deco
         }
     });
     initUI();
+    this->show_toolbar = showToolbar;
+    if (showToolbar) {
+        // Add the toolbar before the first device-size calculation so its width
+        // is reserved beside the full, uncropped phone image.
+        showToolForm(true, false);
+    }
     installShortcut();
     updateShowSize(size());
     bool vertical = size().height() > size().width();
-    this->show_toolbar = showToolbar;
     if (m_skin) {
         updateStyleSheet(vertical);
     }
@@ -203,7 +211,11 @@ void VideoForm::resizeSquare()
 
 void VideoForm::removeBlackRect()
 {
-    resize(ui->keepRatioWidget->goodSize());
+    QSize videoSize = ui->keepRatioWidget->goodSize();
+    if (!videoSize.isEmpty()) {
+
+        resize(videoSize);
+    }
 }
 
 void VideoForm::showFPS(bool show)
@@ -235,10 +247,18 @@ void VideoForm::updateRender(int width, int height, uint8_t* dataY, uint8_t* dat
     if (!m_flexDisplay) {
         updateShowSize(QSize(width, height));
     } else {
+        if (keyMapEditorOpen() && m_frameSize != QSize(width, height) && height > 0) {
+            ui->keepRatioWidget->setWidthHeightRatio(float(width) / height);
+        }
         m_frameSize = QSize(width, height);
     }
     m_videoWidget->setFrameSize(QSize(width, height));
     m_videoWidget->updateTextures(dataY, dataU, dataV, linesizeY, linesizeU, linesizeV);
+    if (!m_hasVideoFrame) {
+        m_hasVideoFrame = true;
+        syncKeyMapGeometry();
+        activatePendingKeyMap();
+    }
 }
 
 void VideoForm::setSerial(const QString &serial)
@@ -249,16 +269,66 @@ void VideoForm::setSerial(const QString &serial)
     if (m_flexDisplay) {
         ui->keepRatioWidget->setWidthHeightRatio(-1.0f);
     }
-}
-
-void VideoForm::showToolForm(bool show)
-{
-    if (!m_toolForm) {
-        m_toolForm = new ToolForm(this, ToolForm::AP_OUTSIDE_RIGHT);
+    if (m_toolForm) {
         m_toolForm->setSerial(m_serial);
     }
-    m_toolForm->move(pos().x() + geometry().width(), pos().y() + 30);
-    m_toolForm->setVisible(show);
+    setWindowOpacity(Config::getInstance().videoWindowOpacity(m_serial) / 100.0);
+    initKeyMapUi();
+}
+
+void VideoForm::showToolForm(bool show, bool adjustWindowSize)
+{
+    const bool visibilityChanged = m_toolBarVisible != show;
+    const QSize videoSize = ui->keepRatioWidget->goodSize();
+    if (!m_toolForm) {
+        m_toolForm = new ToolForm(this);
+        m_toolForm->setSerial(m_serial);
+        auto *scroll = new QScrollArea(this);
+        scroll->setFrameShape(QFrame::NoFrame);
+        scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        scroll->setWidgetResizable(true);
+        scroll->setWidget(m_toolForm);
+        scroll->setFixedWidth(m_toolForm->minimumSizeHint().width() + scroll->verticalScrollBar()->sizeHint().width());
+        m_toolBarContainer = scroll;
+        ui->displayLayout->addWidget(scroll);
+    }
+    const int toolBarWidth = m_toolBarContainer->width();
+    m_toolBarContainer->setVisible(show);
+    m_toolBarVisible = show;
+
+    if (visibilityChanged && adjustWindowSize && !isFullScreen() && !keyMapEditorOpen() && !videoSize.isEmpty()) {
+        const QRect screenRect = getScreenRect();
+        const QMargins margins = layout()->contentsMargins();
+        int displayWidth = videoSize.width();
+        int displayHeight = videoSize.height();
+        const int reservedWidth = show ? toolBarWidth : 0;
+        const int maxDisplayWidth = screenRect.width() - margins.left() - margins.right() - reservedWidth;
+        if (maxDisplayWidth > 0 && displayWidth > maxDisplayWidth) {
+            const qreal scale = qreal(maxDisplayWidth) / displayWidth;
+            displayWidth = maxDisplayWidth;
+            displayHeight = qMax(1, qRound(displayHeight * scale));
+        }
+
+        const int requiredWidth = displayWidth + margins.left() + margins.right() + reservedWidth;
+        const int requiredHeight = displayHeight + margins.top() + margins.bottom();
+        int targetWidth = show ? qMax(width() + toolBarWidth, requiredWidth)
+                               : qMax(width() - toolBarWidth, requiredWidth);
+        int targetHeight = qMax(height(), requiredHeight);
+        if (!screenRect.isEmpty()) {
+            targetWidth = qMin(targetWidth, screenRect.width());
+            targetHeight = qMin(targetHeight, screenRect.height());
+        }
+        resize(targetWidth, targetHeight);
+
+        if (!screenRect.isEmpty()) {
+            QPoint target = pos();
+            target.setX(qBound(screenRect.left(), target.x(), screenRect.right() + 1 - width()));
+            target.setY(qBound(screenRect.top(), target.y(), screenRect.bottom() + 1 - height()));
+            move(target);
+        }
+    }
+
+    syncKeyMapGeometry();
 }
 
 void VideoForm::moveCenter()
@@ -572,6 +642,14 @@ QMargins VideoForm::getMargins(bool vertical)
 
 void VideoForm::updateShowSize(const QSize &newSize)
 {
+    if (keyMapEditorOpen()) {
+        if (!newSize.isEmpty() && m_frameSize != newSize) {
+            m_frameSize = newSize;
+            m_widthHeightRatio = float(newSize.width()) / newSize.height();
+            ui->keepRatioWidget->setWidthHeightRatio(m_widthHeightRatio);
+        }
+        return;
+    }
     if (m_frameSize != newSize) {
         m_frameSize = newSize;
 
@@ -585,12 +663,17 @@ void VideoForm::updateShowSize(const QSize &newSize)
             qWarning() << "getScreenRect is empty";
             return;
         }
+        const QMargins margins = m_skin ? getMargins(vertical) : layout()->contentsMargins();
+        const int toolBarWidth = m_toolBarVisible && m_toolBarContainer ? m_toolBarContainer->width() : 0;
         if (vertical) {
-            showSize.setHeight(qMin(newSize.height(), screenRect.height() - 200));
-            showSize.setWidth(showSize.height() * m_widthHeightRatio);
+            const int maxHeight = qMax(1, screenRect.height() - 200 - margins.top() - margins.bottom());
+            const int maxWidth = qMax(1, screenRect.width() - toolBarWidth - margins.left() - margins.right());
+            showSize.setHeight(qMin(newSize.height(), qMin(maxHeight, int(maxWidth / m_widthHeightRatio))));
+            showSize.setWidth(qMax(1, int(showSize.height() * m_widthHeightRatio)));
         } else {
-            showSize.setWidth(qMin(newSize.width(), screenRect.width() / 2));
-            showSize.setHeight(showSize.width() / m_widthHeightRatio);
+            const int maxWidth = qMax(1, screenRect.width() / 2 - toolBarWidth - margins.left() - margins.right());
+            showSize.setWidth(qMin(newSize.width(), maxWidth));
+            showSize.setHeight(qMax(1, int(showSize.width() / m_widthHeightRatio)));
         }
 
         if (isFullScreen() && qsc::IDeviceManage::getInstance().getDevice(m_serial)) {
@@ -605,6 +688,9 @@ void VideoForm::updateShowSize(const QSize &newSize)
             QMargins m = getMargins(vertical);
             showSize.setWidth(showSize.width() + m.left() + m.right());
             showSize.setHeight(showSize.height() + m.top() + m.bottom());
+        }
+        if (m_toolBarVisible && m_toolBarContainer) {
+            showSize.setWidth(showSize.width() + m_toolBarContainer->width());
         }
 
         if (showSize != size()) {
@@ -622,7 +708,8 @@ void VideoForm::onVideoSessionChanged(const QSize &size, bool clientResized)
     if (m_flexDisplay) {
         m_frameSize = size;
         m_preventAutoResize = clientResized;
-        ui->keepRatioWidget->setWidthHeightRatio(-1.0f);
+        const float ratio = !size.isEmpty() && keyMapEditorOpen() ? float(size.width()) / size.height() : -1.0f;
+        ui->keepRatioWidget->setWidthHeightRatio(ratio);
         return;
     }
     // clientResized is only meaningful for flex display. Normal display
@@ -639,11 +726,14 @@ void VideoForm::switchFullScreen()
             ui->keepRatioWidget->setWidthHeightRatio(m_widthHeightRatio);
         }
 
-        showNormal();
-        // back to normal size.
-        resize(m_normalSize);
-        // fullscreen window will move (0,0). qt bug?
-        move(m_fullScreenBeforePos);
+        if (m_wasMaximizedBeforeFullScreen) {
+            showMaximized();
+        } else {
+            showNormal();
+            resize(m_normalSize);
+            move(m_fullScreenBeforePos);
+        }
+        syncKeyMapGeometry();
 
 #ifdef Q_OS_MACOS
         //setWindowFlags(windowFlags() | Qt::FramelessWindowHint);
@@ -652,7 +742,7 @@ void VideoForm::switchFullScreen()
         if (m_skin) {
             updateStyleSheet(m_frameSize.height() > m_frameSize.width());
         }
-        showToolForm(this->show_toolbar);
+        showToolForm(this->show_toolbar, false);
 #ifdef Q_OS_WIN32
         ::SetThreadExecutionState(ES_CONTINUOUS);
 #endif
@@ -663,6 +753,7 @@ void VideoForm::switchFullScreen()
         }
 
         // record current size before fullscreen, it will be used to rollback size after exit fullscreen.
+        m_wasMaximizedBeforeFullScreen = isMaximized();
         m_normalSize = size();
 
         m_fullScreenBeforePos = pos();
@@ -671,7 +762,7 @@ void VideoForm::switchFullScreen()
 #ifdef Q_OS_MACOS
         //setWindowFlags(windowFlags() & ~Qt::FramelessWindowHint);
 #endif
-        showToolForm(false);
+        showToolForm(false, false);
         if (m_skin) {
             layout()->setContentsMargins(0, 0, 0, 0);
         }
@@ -728,6 +819,11 @@ void VideoForm::onFrameMetal(void *cvPixelBuffer, int width, int height)
 
     updateShowSize(QSize(width, height));
     m_metalWidget->renderFrame((CVPixelBufferRef)cvPixelBuffer, width, height);
+    if (!m_hasVideoFrame) {
+        m_hasVideoFrame = true;
+        syncKeyMapGeometry();
+        activatePendingKeyMap();
+    }
 #else
     Q_UNUSED(cvPixelBuffer);
     Q_UNUSED(width);
@@ -742,9 +838,7 @@ void VideoForm::staysOnTop(bool top)
         needShow = true;
     }
     setWindowFlag(Qt::WindowStaysOnTopHint, top);
-    if (m_toolForm) {
-        m_toolForm->setWindowFlag(Qt::WindowStaysOnTopHint, top);
-    }
+
     if (needShow) {
         show();
     }
@@ -752,6 +846,10 @@ void VideoForm::staysOnTop(bool top)
 
 void VideoForm::mousePressEvent(QMouseEvent *event)
 {
+    if (keyMapEditorOpen()) {
+        event->accept();
+        return;
+    }
     auto device = qsc::IDeviceManage::getInstance().getDevice(m_serial);
     if (event->button() == Qt::MiddleButton) {
         if (device && !device->isCurrentCustomKeymap()) {
@@ -801,6 +899,10 @@ void VideoForm::mousePressEvent(QMouseEvent *event)
 
 void VideoForm::mouseReleaseEvent(QMouseEvent *event)
 {
+    if (keyMapEditorOpen()) {
+        event->accept();
+        return;
+    }
     auto device = qsc::IDeviceManage::getInstance().getDevice(m_serial);
     if (m_dragPosition.isNull()) {
         if (!device) {
@@ -841,6 +943,10 @@ void VideoForm::mouseReleaseEvent(QMouseEvent *event)
 
 void VideoForm::mouseMoveEvent(QMouseEvent *event)
 {
+    if (keyMapEditorOpen()) {
+        event->accept();
+        return;
+    }
 #if (QT_VERSION < QT_VERSION_CHECK(6, 0, 0))
         QPointF localPos = event->localPos();
         QPointF globalPos = event->globalPos();
@@ -867,6 +973,10 @@ void VideoForm::mouseMoveEvent(QMouseEvent *event)
 
 void VideoForm::mouseDoubleClickEvent(QMouseEvent *event)
 {
+    if (keyMapEditorOpen()) {
+        event->accept();
+        return;
+    }
     auto device = qsc::IDeviceManage::getInstance().getDevice(m_serial);
     QWidget *vw = videoWidget();
     if (event->button() == Qt::LeftButton && vw && !vw->geometry().contains(event->pos())) {
@@ -898,6 +1008,10 @@ void VideoForm::mouseDoubleClickEvent(QMouseEvent *event)
 
 void VideoForm::wheelEvent(QWheelEvent *event)
 {
+    if (keyMapEditorOpen()) {
+        event->accept();
+        return;
+    }
     auto device = qsc::IDeviceManage::getInstance().getDevice(m_serial);
     QWidget *vw = videoWidget();
     if (!vw) {
@@ -928,6 +1042,10 @@ void VideoForm::wheelEvent(QWheelEvent *event)
 
 void VideoForm::keyPressEvent(QKeyEvent *event)
 {
+    if (keyMapEditorOpen()) {
+        event->accept();
+        return;
+    }
     auto device = qsc::IDeviceManage::getInstance().getDevice(m_serial);
     if (!device) {
         return;
@@ -943,6 +1061,10 @@ void VideoForm::keyPressEvent(QKeyEvent *event)
 
 void VideoForm::keyReleaseEvent(QKeyEvent *event)
 {
+    if (keyMapEditorOpen()) {
+        event->accept();
+        return;
+    }
     auto device = qsc::IDeviceManage::getInstance().getDevice(m_serial);
     if (!device) {
         return;
@@ -979,7 +1101,7 @@ void VideoForm::showEvent(QShowEvent *event)
     QTimer::singleShot(300, this, [this]() { ensureOnScreen(); });
     if (!isFullScreen() && this->show_toolbar) {
         QTimer::singleShot(500, this, [this](){
-            showToolForm(this->show_toolbar);
+            showToolForm(this->show_toolbar, false);
         });
     }
 }
@@ -987,6 +1109,10 @@ void VideoForm::showEvent(QShowEvent *event)
 void VideoForm::resizeEvent(QResizeEvent *event)
 {
     Q_UNUSED(event)
+    syncKeyMapGeometry();
+    if (keyMapEditorOpen()) {
+        return;
+    }
     if (m_flexDisplay) {
         m_pendingDisplaySize = ui->keepRatioWidget->size();
         if (!m_pendingDisplaySize.isEmpty()) {
@@ -1001,17 +1127,31 @@ void VideoForm::resizeEvent(QResizeEvent *event)
     }
     QSize curSize = size();
     // 限制VideoForm尺寸不能小于keepRatioWidget good size
+    const QMargins margins = layout()->contentsMargins();
+    const int toolbarWidth = m_toolBarVisible && m_toolBarContainer ? m_toolBarContainer->width() : 0;
     if (m_widthHeightRatio > 1.0f) {
-        // hor
-        if (curSize.height() <= goodSize.height()) {
-            setMinimumHeight(goodSize.height());
+        // Landscape video needs enough height for the full image and frame.
+        const int minimumHeight = goodSize.height() + margins.top() + margins.bottom();
+        if (curSize.height() <= minimumHeight) {
+            setMinimumHeight(minimumHeight);
         } else {
             setMinimumHeight(0);
         }
-    } else {
-        // ver
-        if (curSize.width() <= goodSize.width()) {
-            setMinimumWidth(goodSize.width());
+    } else if (!m_flexDisplay && m_widthHeightRatio > 0.0f) {
+        // Portrait video uses the window height as its scale. Account for the
+        // sidebar so narrowing the window cannot crop the left or right edges.
+        int displayHeight = qMax(1, curSize.height() - margins.top() - margins.bottom());
+        const QRect screenRect = getScreenRect();
+        const int maxDisplayWidth = screenRect.width() - margins.left() - margins.right() - toolbarWidth;
+        if (maxDisplayWidth > 0 && displayHeight * m_widthHeightRatio > maxDisplayWidth) {
+            displayHeight = qMax(1, int(maxDisplayWidth / m_widthHeightRatio));
+            resize(curSize.width(), displayHeight + margins.top() + margins.bottom());
+            return;
+        }
+        const int minimumWidth = int(displayHeight * m_widthHeightRatio + 0.999f)
+            + margins.left() + margins.right() + toolbarWidth;
+        if (curSize.width() <= minimumWidth) {
+            setMinimumWidth(minimumWidth);
         } else {
             setMinimumWidth(0);
         }
@@ -1020,18 +1160,93 @@ void VideoForm::resizeEvent(QResizeEvent *event)
 
 void VideoForm::closeEvent(QCloseEvent *event)
 {
-    Q_UNUSED(event)
+    if (keyMapEditorOpen() && !m_deviceDisconnected && !confirmDiscardKeyMap()) {
+        event->ignore();
+        return;
+    }
     auto device = qsc::IDeviceManage::getInstance().getDevice(m_serial);
     if (!device) {
         return;
     }
-    Config::getInstance().setRect(device->getSerial(), geometry());
-    device->disconnectDevice();
+    QRect saved = geometry();
+    saved.setWidth(qMax(1, saved.width() - m_keyMapAddedWidth));
+    Config::getInstance().setRect(device->getSerial(), saved);
+    if (!m_deviceDisconnected) {
+        device->disconnectDevice();
+    }
+}
+
+void VideoForm::closeAfterDisconnect()
+{
+    m_deviceDisconnected = true;
+    close();
+}
+
+void VideoForm::restoreWindowGeometry(QRect geometry)
+{
+    // Derive the required width from the saved height and the actual stream
+    // ratio. The child widget may not have completed layout yet at this point.
+    if (!m_flexDisplay && m_widthHeightRatio > 0.0f && m_widthHeightRatio < 1.0f) {
+        const QMargins margins = layout()->contentsMargins();
+        const int toolbarWidth = m_toolBarVisible && m_toolBarContainer ? m_toolBarContainer->width() : 0;
+        int displayHeight = qMax(1, geometry.height() - margins.top() - margins.bottom());
+        const QRect screenRect = getScreenRect();
+        const int maxDisplayWidth = screenRect.width() - margins.left() - margins.right() - toolbarWidth;
+        if (maxDisplayWidth > 0 && displayHeight * m_widthHeightRatio > maxDisplayWidth) {
+            displayHeight = qMax(1, int(maxDisplayWidth / m_widthHeightRatio));
+            geometry.setHeight(displayHeight + margins.top() + margins.bottom());
+        }
+        const int requiredWidth = int(displayHeight * m_widthHeightRatio + 0.999f)
+            + margins.left() + margins.right() + toolbarWidth;
+        geometry.setWidth(qMax(geometry.width(), requiredWidth));
+    }
+
+    resize(geometry.size());
+    setGeometry(geometry);
+}
+
+void VideoForm::changeEvent(QEvent *event)
+{
+    QWidget::changeEvent(event);
+    if (event->type() == QEvent::WindowStateChange) {
+        syncKeyMapGeometry();
+    }
+    if (event->type() != QEvent::ActivationChange || !m_hasVideoFrame || !m_keyMapPane) {
+        return;
+    }
+    if (isActiveWindow()) {
+        auto device = qsc::IDeviceManage::getInstance().getDevice(m_serial);
+        if (device) {
+            device->setCustomKeymapCursorActive(true);
+        }
+        activatePendingKeyMap();
+    } else {
+        auto device = qsc::IDeviceManage::getInstance().getDevice(m_serial);
+        if (device) {
+            device->setCustomKeymapCursorActive(false);
+        }
+        if (!keyMapEditorOpen()) {
+            suspendKeyMapInput();
+            if (isHost()) {
+                GroupController::instance().suspendFollowerKeyMaps(m_serial);
+            }
+        }
+    }
+}
+
+bool VideoForm::eventFilter(QObject *watched, QEvent *event)
+{
+    if (watched == videoWidget() && (event->type() == QEvent::Resize || event->type() == QEvent::Move)) {
+        syncKeyMapGeometry();
+    }
+    return QWidget::eventFilter(watched, event);
 }
 
 void VideoForm::dragEnterEvent(QDragEnterEvent *event)
 {
-    event->acceptProposedAction();
+    if (!keyMapEditorOpen()) {
+        event->acceptProposedAction();
+    }
 }
 
 void VideoForm::dragMoveEvent(QDragMoveEvent *event)
@@ -1046,6 +1261,10 @@ void VideoForm::dragLeaveEvent(QDragLeaveEvent *event)
 
 void VideoForm::dropEvent(QDropEvent *event)
 {
+    if (keyMapEditorOpen()) {
+        event->ignore();
+        return;
+    }
     auto device = qsc::IDeviceManage::getInstance().getDevice(m_serial);
     if (!device) {
         return;

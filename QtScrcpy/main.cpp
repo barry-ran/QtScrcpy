@@ -1,4 +1,4 @@
-﻿#include <QApplication>
+#include <QApplication>
 #include <QColor>
 #include <QDebug>
 #include <QDir>
@@ -15,6 +15,7 @@
 #include <QDateTime>
 
 #include "config.h"
+#include "util/appstyle.h"
 #include "dialog.h"
 #include "mousetap/mousetap.h"
 #include "singleinstance.h"
@@ -148,27 +149,8 @@ int main(int argc, char *argv[])
     MouseTap::getInstance()->initMouseEventTap();
 #endif
 
-    // load style sheet
-    QFile file(":/qss/psblack.css");
-    if (file.open(QFile::ReadOnly)) {
-        QString qss = QLatin1String(file.readAll());
-        QPalette palette;
-        palette.setColor(QPalette::Window, QColor("#1e1e1e"));
-        palette.setColor(QPalette::WindowText, QColor("#ffffff"));
-        palette.setColor(QPalette::Base, QColor("#252525"));
-        palette.setColor(QPalette::AlternateBase, QColor("#2d2d2d"));
-        palette.setColor(QPalette::Text, QColor("#ffffff"));
-        palette.setColor(QPalette::Button, QColor("#252525"));
-        palette.setColor(QPalette::ButtonText, QColor("#ffffff"));
-        palette.setColor(QPalette::Highlight, QColor("#0078d4"));
-        palette.setColor(QPalette::HighlightedText, QColor("#ffffff"));
-        palette.setColor(QPalette::Disabled, QPalette::Text, QColor("#6b6b6b"));
-        palette.setColor(QPalette::Disabled, QPalette::ButtonText, QColor("#6b6b6b"));
-        palette.setColor(QPalette::Disabled, QPalette::Base, QColor("#2d2d2d"));
-        qApp->setPalette(palette);
-        qApp->setStyleSheet(qss);
-        file.close();
-    }
+    qApp->setStyle(QStringLiteral("Fusion"));
+    AppStyle::apply(Config::getInstance().getDarkMode());
 
     qsc::AdbProcess::setAdbPath(Config::getInstance().getAdbPath());
 
@@ -216,8 +198,15 @@ void installTranslator()
         language = QLocale::Korean;
     }
 
+    if (Config::getInstance().getLanguage() == "ar") {
+        language = QLocale::Arabic;
+    }
+
     QString languagePath = ":/i18n/";
     switch (language) {
+    case QLocale::Arabic:
+        languagePath += "ar.qm";
+        break;
     case QLocale::Chinese:
         languagePath += "zh_CN.qm";
         break;
@@ -238,6 +227,7 @@ void installTranslator()
         qWarning() << "Failed to load translation file:" << languagePath;
     }
     qApp->installTranslator(&translator);
+    qApp->setLayoutDirection(language == QLocale::Arabic ? Qt::RightToLeft : Qt::LeftToRight);
 }
 
 QtMsgType covertLogLevel(const QString &logLevel)
