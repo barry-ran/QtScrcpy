@@ -1,4 +1,4 @@
-﻿#include <QCoreApplication>
+#include <QCoreApplication>
 #include <QFileInfo>
 #include <QSettings>
 #include <QDebug>
@@ -486,6 +486,11 @@ QString Config::getLanguage()
     return language;
 }
 
+bool Config::getDarkMode() const
+{
+    return m_settings->value(QStringLiteral(GROUP_COMMON "/DarkMode"), false).toBool();
+}
+
 QString Config::getTitle()
 {
     QString title;
@@ -493,6 +498,39 @@ QString Config::getTitle()
     title = m_settings->value(COMMON_TITLE_KEY, COMMON_TITLE_DEF).toString();
     m_settings->endGroup();
     return title;
+}
+
+QString Config::lastKeyMap() const
+{
+    return m_userData->value(QStringLiteral(GROUP_COMMON "/LastKeyMap")).toString();
+}
+
+void Config::setLastKeyMap(const QString &name)
+{
+    m_userData->setValue(QStringLiteral(GROUP_COMMON "/LastKeyMap"), name);
+    m_userData->sync();
+}
+
+int Config::videoWindowOpacity(const QString &serial) const
+{
+    return qBound(20, m_userData->value(QStringLiteral("VideoWindow/%1/Opacity").arg(serial), 100).toInt(), 100);
+}
+
+void Config::setVideoWindowOpacity(const QString &serial, int opacity)
+{
+    m_userData->setValue(QStringLiteral("VideoWindow/%1/Opacity").arg(serial), qBound(20, opacity, 100));
+    m_userData->sync();
+}
+
+bool Config::keyMapLabelsOnly() const
+{
+    return m_userData->value(QStringLiteral(GROUP_COMMON "/KeyMapLabelsOnly"), false).toBool();
+}
+
+void Config::setKeyMapLabelsOnly(bool enabled)
+{
+    m_userData->setValue(QStringLiteral(GROUP_COMMON "/KeyMapLabelsOnly"), enabled);
+    m_userData->sync();
 }
 
 void Config::saveIpHistory(const QString &ip)

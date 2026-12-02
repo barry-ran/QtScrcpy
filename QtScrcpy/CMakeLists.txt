@@ -178,7 +178,13 @@ set(QC_UI_SOURCES
     ui/toolform.ui
     ui/videoform.h
     ui/videoform.cpp
+    ui/videoformkeymap.cpp
     ui/videoform.ui
+    ui/keymapeditor.h
+    ui/keymapeditor.cpp
+    ui/keymapeditorproperties.cpp
+    ui/keymapvisual.h
+    ui/keymapvisual.cpp
     ui/dialog.cpp
     ui/dialog.h
     ui/dialog.ui
@@ -202,6 +208,10 @@ source_group(groupcontroller FILES ${QC_GROUP_CONTROLLER})
 set(QC_UTIL_SOURCES
     util/config.h
     util/config.cpp
+    util/appstyle.h
+    util/appstyle.cpp
+    util/keymapfiles.h
+    util/keymapfiles.cpp
     util/mousetap/mousetap.h
     util/mousetap/mousetap.cpp
     util/singleinstance.h

@@ -4,6 +4,86 @@
 <context>
     <name>Dialog</name>
     <message>
+        <source>Connections</source>
+        <translation>连接</translation>
+    </message>
+    <message>
+        <source>Wireless debugging</source>
+        <translation>无线调试</translation>
+    </message>
+    <message>
+        <source>Discover devices</source>
+        <translation>发现设备</translation>
+    </message>
+    <message>
+        <source>Pair with code</source>
+        <translation>使用配对码配对</translation>
+    </message>
+    <message>
+        <source>ADB executable was not found.</source>
+        <translation>找不到 ADB 可执行文件。</translation>
+    </message>
+    <message>
+        <source>Discovering wireless debugging devices…</source>
+        <translation>正在发现无线调试设备…</translation>
+    </message>
+    <message>
+        <source>No wireless debugging devices found. Check the phone and network.</source>
+        <translation>未找到设备。请检查手机和网络。</translation>
+    </message>
+    <message>
+        <source>Select a device</source>
+        <translation>选择设备</translation>
+    </message>
+    <message>
+        <source>Pairing address and port</source>
+        <translation>配对地址和端口</translation>
+    </message>
+    <message>
+        <source>Enter a valid pairing address and port.</source>
+        <translation>请输入有效的配对地址和端口。</translation>
+    </message>
+    <message>
+        <source>Six-digit pairing code</source>
+        <translation>六位配对码</translation>
+    </message>
+    <message>
+        <source>Enter the six digits displayed on the phone.</source>
+        <translation>请输入手机显示的六位数字。</translation>
+    </message>
+    <message>
+        <source>Pairing with the selected device…</source>
+        <translation>正在与所选设备配对…</translation>
+    </message>
+    <message>
+        <source>Paired. Discover devices to select the current connection port.</source>
+        <translation>配对成功。请发现设备以选择当前连接端口。</translation>
+    </message>
+    <message>
+        <source>Pairing failed. Check the address, port and current code.</source>
+        <translation>配对失败。请检查地址、端口和当前配对码。</translation>
+    </message>
+    <message>
+        <source>Audio</source>
+        <translation>音频</translation>
+    </message>
+    <message>
+        <source>Diagnostics</source>
+        <translation>诊断</translation>
+    </message>
+    <message>
+        <source>Hide IME</source>
+        <translation>隐藏输入法</translation>
+    </message>
+    <message>
+        <source>Fallback IME</source>
+        <translation>备用输入法</translation>
+    </message>
+    <message>
+        <source>Local IME</source>
+        <translation>本地输入法</translation>
+    </message>
+    <message>
         <source>show</source>
         <translation>显示</translation>
     </message>
@@ -292,12 +372,351 @@
         <translation>配置已保存</translation>
     </message>
     <message>
-        <source>The settings were saved to config.ini. Restart QtScrcpy for all changes to take effect.</source>
-        <translation>设置已保存到 config.ini。重启 QtScrcpy 后全部生效。</translation>
-    </message>
-    <message>
         <source>Open directory failed</source>
         <translation>打开目录失败</translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <translation>浅色</translation>
+    </message>
+    <message>
+        <source>Dark</source>
+        <translation>深色</translation>
+    </message>
+    <message>
+        <source>Theme</source>
+        <translation>主题</translation>
+    </message>
+    <message>
+        <source>The theme is applied immediately. Restart QtScrcpy for the other settings to take effect.</source>
+        <translation>主题会立即应用。要使其他设置生效，请重新启动 QtScrcpy。</translation>
+    </message>
+    <message>
+        <source>Ready to connect.</source>
+        <translation>准备连接。</translation>
+    </message>
+    <message>
+        <source>Open Diagnostics</source>
+        <translation>打开诊断</translation>
+    </message>
+    <message>
+        <source>No device selected. Open Diagnostics for details.</source>
+        <translation>未选择设备。打开“诊断”查看详情。</translation>
+    </message>
+    <message>
+        <source>Connecting to %1…</source>
+        <translation>正在连接到 %1…</translation>
+    </message>
+    <message>
+        <source>Starting the phone server and opening video/control channels…</source>
+        <translation>正在启动手机端服务并建立视频/控制通道…</translation>
+    </message>
+    <message>
+        <source>Checking phone compatibility…</source>
+        <translation>正在检查手机兼容性…</translation>
+    </message>
+    <message>
+        <source>The connection failed. Open Diagnostics for details.</source>
+        <translation>连接失败。打开“诊断”查看详情。</translation>
+    </message>
+    <message>
+        <source>Connection to %1 failed. Open Diagnostics for details.</source>
+        <translation>连接到 %1 失败。打开“诊断”查看详情。</translation>
+    </message>
+    <message>
+        <source>Connected to %1. Opening the mirror window…</source>
+        <translation>已连接到 %1，正在打开镜像窗口…</translation>
+    </message>
+    <message>
+        <source>Now displaying %1 (%2).</source>
+        <translation>当前正在显示 %1（%2）。</translation>
+    </message>
+    <message>
+        <source>The phone is already connected.</source>
+        <translation>手机已连接。</translation>
+    </message>
+    <message>
+        <source>Preparing USB connection…</source>
+        <translation>正在准备 USB 连接…</translation>
+    </message>
+    <message>
+        <source>Discovering connected USB devices…</source>
+        <translation>正在查找已连接的 USB 设备…</translation>
+    </message>
+    <message>
+        <source>No USB device found. Open Diagnostics for details.</source>
+        <translation>未找到 USB 设备。打开“诊断”查看详情。</translation>
+    </message>
+    <message>
+        <source>No USB device found.</source>
+        <translation>未找到 USB 设备。</translation>
+    </message>
+    <message>
+        <source>Preparing wireless connection…</source>
+        <translation>正在准备无线连接…</translation>
+    </message>
+    <message>
+        <source>Reading the phone IP address…</source>
+        <translation>正在读取手机 IP 地址…</translation>
+    </message>
+    <message>
+        <source>Enabling wireless ADB…</source>
+        <translation>正在启用无线 ADB…</translation>
+    </message>
+    <message>
+        <source>Connecting to the phone over Wi-Fi…</source>
+        <translation>正在通过 Wi-Fi 连接手机…</translation>
+    </message>
+    <message>
+        <source>Discovering the wireless phone connection…</source>
+        <translation>正在查找无线连接的手机…</translation>
+    </message>
+    <message>
+        <source>No wireless device found. Open Diagnostics for details.</source>
+        <translation>未找到无线设备。打开“诊断”查看详情。</translation>
+    </message>
+    <message>
+        <source>No wireless device found.</source>
+        <translation>未找到无线设备。</translation>
+    </message>
+</context>
+<context>
+    <name>KeyMapEditor</name>
+    <message>
+        <source>Walk to joystick edge</source>
+        <translation>行走至摇杆边缘</translation>
+    </message>
+    <message>
+        <source>Sprint gap (px)</source>
+        <translation>冲刺间距（像素）</translation>
+    </message>
+    <message>
+        <source>Drag the sprint handle or enter the gap in preview pixels.</source>
+        <translation>拖动冲刺手柄，或输入预览中的像素间距。</translation>
+    </message>
+    <message>
+        <source>The sprint gap must be zero or greater.</source>
+        <translation>冲刺间距不能小于零。</translation>
+    </message>
+    <message>
+        <source>Use physical key positions</source>
+        <translation>使用物理按键位置</translation>
+    </message>
+    <message>
+        <source>Marker opacity (%)</source>
+        <translation>标记不透明度（%）</translation>
+    </message>
+    <message>
+        <source>Free look opacity (%)</source>
+        <translation>自由视角标记不透明度（%）</translation>
+    </message>
+    <message>
+        <source>The sprint handle must be within the joystick radius.</source>
+        <translation>冲刺手柄必须位于摇杆半径内。</translation>
+    </message>
+    <message>
+        <source>Marker size (%)</source>
+        <translation>标记大小（%）</translation>
+    </message>
+    <message>
+        <source>Up</source>
+        <translation>上</translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <translation>左</translation>
+    </message>
+    <message>
+        <source>Down</source>
+        <translation>下</translation>
+    </message>
+    <message>
+        <source>Right</source>
+        <translation>右</translation>
+    </message>
+    <message>
+        <source>Drag a control onto the phone image. Select a marker or a list item to edit it.</source>
+        <translation>将控件拖到手机画面上。选择标记或列表项进行编辑。</translation>
+    </message>
+    <message>
+        <source>Tap</source>
+        <translation>点击</translation>
+    </message>
+    <message>
+        <source>Double tap</source>
+        <translation>双击</translation>
+    </message>
+    <message>
+        <source>Multiple taps</source>
+        <translation>多次点击</translation>
+    </message>
+    <message>
+        <source>Swipe</source>
+        <translation>滑动</translation>
+    </message>
+    <message>
+        <source>Joystick</source>
+        <translation>摇杆</translation>
+    </message>
+    <message>
+        <source>Mouse look</source>
+        <translation>鼠标视角</translation>
+    </message>
+    <message>
+        <source>Android key</source>
+        <translation>Android 按键</translation>
+    </message>
+    <message>
+        <source>Mapped controls</source>
+        <translation>已映射的控件</translation>
+    </message>
+    <message>
+        <source>Remove control</source>
+        <translation>移除控件</translation>
+    </message>
+    <message>
+        <source>A mapping must be a JSON object.</source>
+        <translation>按键映射必须是 JSON 对象。</translation>
+    </message>
+    <message>
+        <source>Unknown control</source>
+        <translation>未知控件</translation>
+    </message>
+    <message>
+        <source>%1 (%2)</source>
+        <translation>%1（%2）</translation>
+    </message>
+    <message>
+        <source>End</source>
+        <translation>终点</translation>
+    </message>
+    <message>
+        <source>%1 · 1</source>
+        <translation>%1 · 1</translation>
+    </message>
+    <message>
+        <source>Mapping switch key</source>
+        <translation>映射切换键</translation>
+    </message>
+    <message>
+        <source>Comment</source>
+        <translation>备注</translation>
+    </message>
+    <message>
+        <source>Binding</source>
+        <translation>绑定</translation>
+    </message>
+    <message>
+        <source>Toggle mouse look</source>
+        <translation>切换鼠标视角</translation>
+    </message>
+    <message>
+        <source>Android key code</source>
+        <translation>Android 按键代码</translation>
+    </message>
+    <message>
+        <source>Swipe speed</source>
+        <translation>滑动速度</translation>
+    </message>
+    <message>
+        <source>Start delay (ms)</source>
+        <translation>起始延迟（毫秒）</translation>
+    </message>
+    <message>
+        <source>Record</source>
+        <translation>录入</translation>
+    </message>
+    <message>
+        <source>Record %1</source>
+        <translation>录入%1</translation>
+    </message>
+    <message>
+        <source>Press a key, or click the binding field with a mouse button.</source>
+        <translation>按一个键，或用鼠标按键点击绑定输入框。</translation>
+    </message>
+    <message>
+        <source>Tap %1</source>
+        <translation>点击 %1</translation>
+    </message>
+    <message>
+        <source>Selected tap</source>
+        <translation>当前点击</translation>
+    </message>
+    <message>
+        <source>Tap delay (ms)</source>
+        <translation>点击延迟（毫秒）</translation>
+    </message>
+    <message>
+        <source>Add tap</source>
+        <translation>添加点击</translation>
+    </message>
+    <message>
+        <source>Remove tap</source>
+        <translation>移除点击</translation>
+    </message>
+    <message>
+        <source>Horizontal speed ratio</source>
+        <translation>水平速度倍率</translation>
+    </message>
+    <message>
+        <source>Vertical speed ratio</source>
+        <translation>垂直速度倍率</translation>
+    </message>
+    <message>
+        <source>Enable free look</source>
+        <translation>启用自由视角</translation>
+    </message>
+    <message>
+        <source>Free look binding</source>
+        <translation>自由视角绑定</translation>
+    </message>
+    <message>
+        <source>%1 binding</source>
+        <translation>%1方向绑定</translation>
+    </message>
+    <message>
+        <source>%1 distance</source>
+        <translation>%1方向距离</translation>
+    </message>
+    <message>
+        <source>Hold to sprint</source>
+        <translation>按住冲刺</translation>
+    </message>
+    <message>
+        <source>Sprint binding</source>
+        <translation>冲刺绑定</translation>
+    </message>
+    <message>
+        <source>Set a valid mapping switch key.</source>
+        <translation>请设置有效的映射切换键。</translation>
+    </message>
+    <message>
+        <source>Set a valid free look binding.</source>
+        <translation>请设置有效的自由视角绑定。</translation>
+    </message>
+    <message>
+        <source>Set a valid %1 binding on joystick %2.</source>
+        <translation>请为摇杆 %2 设置有效的%1方向绑定。</translation>
+    </message>
+    <message>
+        <source>The sprint key must differ from the joystick direction keys.</source>
+        <translation>冲刺键不能与摇杆方向键相同。</translation>
+    </message>
+    <message>
+        <source>Set a sprint keyboard binding that differs from the mapping switch key.</source>
+        <translation>请为冲刺设置一个不同于映射切换键的键盘按键。</translation>
+    </message>
+    <message>
+        <source>The sprint distance multiplier must be greater than 1.</source>
+        <translation>冲刺距离倍率必须大于 1。</translation>
+    </message>
+    <message>
+        <source>Set a valid binding on control %1.</source>
+        <translation>请为控件 %1 设置有效的绑定。</translation>
+    </message>
+    <message>
+        <source>Add at least one tap to control %1.</source>
+        <translation>请为控件 %1 添加至少一次点击。</translation>
     </message>
 </context>
 <context>
@@ -313,6 +732,52 @@
     <message>
         <source>Profile:</source>
         <translation>方案：</translation>
+    </message>
+    <message>
+        <source>MTK Encoder</source>
+        <translation>MTK 编码器</translation>
+    </message>
+    <message>
+        <source>This feature is for MediaTek (MTK) devices only.
+Using on non-MTK devices may cause encoding failure or visual artifacts.</source>
+        <translation>此功能仅适用于联发科（MTK）设备。
+在非 MTK 设备上使用可能导致编码失败或画面异常。</translation>
+    </message>
+    <message>
+        <source>Game Mode (20Mbps, QP≤28)</source>
+        <translation>游戏模式（20Mbps，QP≤28）</translation>
+    </message>
+    <message>
+        <source>VBR + hard QP cap at 28 + short GOP. The strongest anti-blur shield for real-time gaming.</source>
+        <translation>VBR + QP 硬上限 28 + 短 GOP。为实时游戏提供强效防拖影保护。</translation>
+    </message>
+    <message>
+        <source>VBR + QP cap at 28 + short GOP (5 frames). Hard ceiling blocks Sticky QP completely — best for real-time gaming.</source>
+        <translation>VBR + QP 上限 28 + 短 GOP（5 帧）。硬上限可完全阻止 Sticky QP，适合实时游戏。</translation>
+    </message>
+    <message>
+        <source>Balanced (8Mbps, QP≤35)</source>
+        <translation>均衡（8Mbps，QP≤35）</translation>
+    </message>
+    <message>
+        <source>Standard anti-blur protection with optimal visual quality. Recommended for daily use.</source>
+        <translation>采用标准防拖影保护并兼顾画质，推荐日常使用。</translation>
+    </message>
+    <message>
+        <source>VBR + QP cap at 35 + standard GOP. Matches default visual quality while preventing QP runaway. Ideal for daily use.</source>
+        <translation>VBR + QP 上限 35 + 标准 GOP。在保持默认画质的同时避免 QP 失控，适合日常使用。</translation>
+    </message>
+    <message>
+        <source>Power Saver (4Mbps, QP≤35)</source>
+        <translation>省电（4Mbps，QP≤35）</translation>
+    </message>
+    <message>
+        <source>Maximum power saving: low-power ME + single ref frame. Saves most encoder power for non-gaming scenarios.</source>
+        <translation>最大限度节省功耗：低功耗 ME + 单参考帧。适用于非游戏场景。</translation>
+    </message>
+    <message>
+        <source>VBR + QP cap at 35 + disabled visual optimizations + low-power ME + single ref frame. Maximum power saving for non-intensive scenarios.</source>
+        <translation>VBR + QP 上限 35 + 关闭画质优化 + 低功耗 ME + 单参考帧。适用于低负载场景的最大省电配置。</translation>
     </message>
 </context>
 <context>
@@ -348,6 +813,109 @@
     <message>
         <source>You can contact me with telegram &lt;https://t.me/+Ylf_5V_rDCMyODQ1&gt;</source>
         <translation>你可以通过QQ群联系我 &lt;901736468&gt;</translation>
+    </message>
+</context>
+<context>
+    <name>Server</name>
+    <message>
+        <source>ADB delivered an invalid connection.</source>
+        <translation>ADB 提供了无效连接。</translation>
+    </message>
+    <message>
+        <source>Video channel connected. Waiting for display information and the control channel.</source>
+        <translation>视频通道已连接，正在等待显示信息和控制通道。</translation>
+    </message>
+    <message>
+        <source>The video channel closed during startup.</source>
+        <translation>视频通道在启动过程中关闭。</translation>
+    </message>
+    <message>
+        <source>Control channel connected.</source>
+        <translation>控制通道已连接。</translation>
+    </message>
+    <message>
+        <source>The control channel closed during startup.</source>
+        <translation>控制通道在启动过程中关闭。</translation>
+    </message>
+    <message>
+        <source>The phone sent invalid display information.</source>
+        <translation>手机发送了无效的显示信息。</translation>
+    </message>
+    <message>
+        <source>Display information received (%1 x %2).</source>
+        <translation>已收到显示信息（%1 x %2）。</translation>
+    </message>
+    <message>
+        <source>Connected. Video and control are ready.</source>
+        <translation>连接成功。视频和控制通道已就绪。</translation>
+    </message>
+    <message>
+        <source>Reverse connection failed: %1</source>
+        <translation>反向连接失败：%1</translation>
+    </message>
+    <message>
+        <source>Connecting: sending the screen server to the phone.</source>
+        <translation>正在连接：向手机发送投屏服务。</translation>
+    </message>
+    <message>
+        <source>ADB started the phone server. Waiting for the first Reverse channel.</source>
+        <translation>ADB 已启动手机端服务，正在等待第一个反向通道。</translation>
+    </message>
+    <message>
+        <source>ADB started the phone server. Connecting to the Forward channels.</source>
+        <translation>ADB 已启动手机端服务，正在连接正向通道。</translation>
+    </message>
+    <message>
+        <source>The phone did not open a video channel before the startup deadline.</source>
+        <translation>手机未能在启动时限内打开视频通道。</translation>
+    </message>
+    <message>
+        <source>Display information and the control channel did not arrive in time.</source>
+        <translation>未能及时收到显示信息及控制通道连接。</translation>
+    </message>
+    <message>
+        <source>The video channel opened, but display information did not arrive in time.</source>
+        <translation>视频通道已打开，但未及时收到显示信息。</translation>
+    </message>
+    <message>
+        <source>Display information arrived, but the control channel did not open in time.</source>
+        <translation>已收到显示信息，但控制通道未及时打开。</translation>
+    </message>
+    <message>
+        <source>Server file ready. Preparing the ADB Reverse tunnel.</source>
+        <translation>服务文件已就绪，正在准备 ADB 反向隧道。</translation>
+    </message>
+    <message>
+        <source>Preparing the ADB Forward tunnel.</source>
+        <translation>正在准备 ADB 正向隧道。</translation>
+    </message>
+    <message>
+        <source>Tunnel ready. Starting the server on the phone.</source>
+        <translation>隧道已就绪，正在启动手机端服务。</translation>
+    </message>
+    <message>
+        <source>Could not start the current ADB connection step.</source>
+        <translation>无法启动当前 ADB 连接步骤。</translation>
+    </message>
+    <message>
+        <source>Forward channels are not ready. Restarting the phone server once.</source>
+        <translation>正向通道尚未就绪，正在重启一次手机端服务。</translation>
+    </message>
+    <message>
+        <source>Forward connection failed: the video and control channels did not become ready.</source>
+        <translation>正向连接失败：视频和控制通道未能就绪。</translation>
+    </message>
+    <message>
+        <source>ADB could not create a Reverse tunnel. Trying Forward.</source>
+        <translation>ADB 无法建立反向隧道，正在尝试正向连接。</translation>
+    </message>
+    <message>
+        <source>ADB could not start the server process.</source>
+        <translation>ADB 无法启动服务进程。</translation>
+    </message>
+    <message>
+        <source>The server process exited before both channels were ready.</source>
+        <translation>服务进程在两个通道就绪前退出。</translation>
     </message>
 </context>
 <context>
@@ -439,6 +1007,78 @@
 </context>
 <context>
     <name>VideoForm</name>
+    <message>
+        <source>Phone window opacity (%1%)</source>
+        <translation>手机窗口不透明度 (%1%)</translation>
+    </message>
+    <message>
+        <source>Show key labels during play</source>
+        <translation>游戏时仅显示按键名称</translation>
+    </message>
+    <message>
+        <source>Key mappings</source>
+        <translation>按键映射</translation>
+    </message>
+    <message>
+        <source>Edit key mappings (Ctrl+Shift+K)</source>
+        <translation>编辑按键映射（Ctrl+Shift+K）</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>完成</translation>
+    </message>
+    <message>
+        <source>New</source>
+        <translation>新建</translation>
+    </message>
+    <message>
+        <source>Open Keymap Directory</source>
+        <translation>打开按键映射文件夹</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation>刷新</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>保存</translation>
+    </message>
+    <message>
+        <source>Discard unsaved changes to the key mapping?</source>
+        <translation>要放弃尚未保存的按键映射更改吗？</translation>
+    </message>
+    <message>
+        <source>No mapping</source>
+        <translation>不使用映射</translation>
+    </message>
+    <message>
+        <source>Unsaved mapping</source>
+        <translation>未保存的映射</translation>
+    </message>
+    <message>
+        <source>Could not read the key mapping %1.</source>
+        <translation>无法读取按键映射 %1。</translation>
+    </message>
+    <message>
+        <source>New key mapping</source>
+        <translation>新建按键映射</translation>
+    </message>
+    <message>
+        <source>Mapping name</source>
+        <translation>映射名称</translation>
+    </message>
+    <message>
+        <source>Enter a valid file name.</source>
+        <translation>请输入有效的文件名。</translation>
+    </message>
+    <message>
+        <source>A key mapping with this name already exists.</source>
+        <translation>同名的按键映射已存在。</translation>
+    </message>
+    <message>
+        <source>Could not save the key mapping %1.</source>
+        <translation>无法保存按键映射 %1。</translation>
+    </message>
     <message>
         <source>file does not exist</source>
         <translation>文件不存在</translation>
@@ -565,20 +1205,12 @@
         <translation>自动息屏</translation>
     </message>
     <message>
-        <source>apply</source>
-        <translation>应用脚本</translation>
-    </message>
-    <message>
         <source>max size:</source>
         <translation>最大尺寸：</translation>
     </message>
     <message>
         <source>always on top</source>
         <translation>窗口置顶</translation>
-    </message>
-    <message>
-        <source>refresh script</source>
-        <translation>刷新脚本</translation>
     </message>
     <message>
         <source>get device IP</source>

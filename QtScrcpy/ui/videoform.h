@@ -16,6 +16,10 @@ class ToolForm;
 class FileHandler;
 class QYUVOpenGLWidget;
 class QLabel;
+class QComboBox;
+class QPushButton;
+class QShortcut;
+class KeyMapEditor;
 class MetalVideoWidget;
 class VideoForm : public QWidget, public qsc::DeviceObserver
 {
@@ -35,6 +39,10 @@ public:
     void showFPS(bool show);
     void switchFullScreen();
     bool isHost();
+    void closeAfterDisconnect();
+    void restoreWindowGeometry(QRect geometry);
+    bool prepareGroupedKeyMapInput();
+    void suspendKeyMapInput();
 
 private:
     void onFrame(int width, int height, uint8_t* dataY, uint8_t* dataU, uint8_t* dataV,
@@ -49,9 +57,22 @@ private:
     QMargins getMargins(bool vertical);
     void initUI();
 
-    void showToolForm(bool show = true);
+    void showToolForm(bool show = true, bool adjustWindowSize = true);
     void moveCenter();
     void installShortcut();
+    void initKeyMapUi();
+    void toggleKeyMapEditor();
+    bool leaveKeyMapEditor();
+    bool confirmDiscardKeyMap();
+    void refreshKeyMapChoices();
+    bool loadKeyMap(const QString &name, bool remember, QString *error);
+    bool useKeyMap(const QString &name, const QByteArray &script, bool remember);
+    void saveKeyMap();
+    void syncKeyMapGeometry();
+    void animateKeyMapPane(int targetWidth);
+    void finishClosingKeyMapEditor();
+    void activatePendingKeyMap(bool forwarded = false);
+    bool keyMapEditorOpen() const;
     QRect getScreenRect();
     // 窗口越界回收：显示器插拔后，若窗口落在任何屏幕的可用区域之外，
     // 将其移回主屏居中，避免成为看不见的"幽灵窗口"。
@@ -72,6 +93,8 @@ protected:
     void showEvent(QShowEvent *event) override;
     void resizeEvent(QResizeEvent *event) override;
     void closeEvent(QCloseEvent *event) override;
+    void changeEvent(QEvent *event) override;
+    bool eventFilter(QObject *watched, QEvent *event) override;
 
     void dragEnterEvent(QDragEnterEvent *event) override;
     void dragMoveEvent(QDragMoveEvent *event) override;
@@ -87,6 +110,8 @@ private:
     // ui
     Ui::videoForm *ui;
     QPointer<ToolForm> m_toolForm;
+    QWidget *m_toolBarContainer = nullptr;
+    bool m_toolBarVisible = false;
     QPointer<QWidget> m_loadingWidget;
     QPointer<QYUVOpenGLWidget> m_videoWidget;
 
@@ -98,6 +123,7 @@ private:
     //inside member
     QSize m_frameSize;
     QSize m_normalSize;
+    bool m_wasMaximizedBeforeFullScreen = false;
     QPoint m_dragPosition;
     float m_widthHeightRatio = 0.5f;
     bool m_skin = true;
@@ -109,6 +135,24 @@ private:
     bool m_preventAutoResize = false;
     QTimer m_flexResizeTimer;
     QSize m_pendingDisplaySize;
+
+    QWidget *m_keyMapPane = nullptr;
+    QPushButton *m_keyMapButton = nullptr;
+    QShortcut *m_keyMapShortcut = nullptr;
+    QComboBox *m_keyMapChoice = nullptr;
+    QPushButton *m_keyMapSave = nullptr;
+    KeyMapEditor *m_keyMapEditor = nullptr;
+    QString m_keyMapName;
+    QByteArray m_loadedKeyMap;
+    bool m_newKeyMap = false;
+    bool m_resumeKeyMap = false;
+    bool m_activateKeyMap = false;
+    bool m_hasVideoFrame = false;
+    bool m_deviceDisconnected = false;
+    int m_keyMapAddedWidth = 0;
+    bool m_keyMapClosing = false;
+    bool m_keyMapLabelsOnly = false;
+    QSize m_frameSizeBeforeEditor;
 
     //Whether to display the toolbar when connecting a device.
     bool show_toolbar = true;

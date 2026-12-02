@@ -3,6 +3,15 @@
 #include "groupcontroller.h"
 #include "videoform.h"
 
+namespace
+{
+bool prepareForwardedInput(const QPointer<qsc::IDevice> &device)
+{
+    auto *video = static_cast<VideoForm *>(device->getUserData());
+    return !video || video->prepareGroupedKeyMapInput();
+}
+}
+
 GroupController::GroupController(QObject *parent) : QObject(parent)
 {
 
@@ -75,7 +84,22 @@ void GroupController::removeDevice(const QString &serial)
     }
 
     if (isHost(serial)) {
+        suspendFollowerKeyMaps(serial);
         device->deRegisterDeviceObserver(this);
+    }
+}
+
+void GroupController::suspendFollowerKeyMaps(const QString &hostSerial)
+{
+    for (const auto &serial : m_devices) {
+        auto device = qsc::IDeviceManage::getInstance().getDevice(serial);
+        if (!device || serial == hostSerial || isHost(serial)) {
+            continue;
+        }
+        auto *video = static_cast<VideoForm *>(device->getUserData());
+        if (video) {
+            video->suspendKeyMapInput();
+        }
     }
 }
 
@@ -87,7 +111,7 @@ void GroupController::mouseEvent(const QMouseEvent *from, const QSize &frameSize
             continue;
         }
         auto device = qsc::IDeviceManage::getInstance().getDevice(serial);
-        if (!device) {
+        if (!device || !prepareForwardedInput(device)) {
             continue;
         }
 
@@ -103,7 +127,7 @@ void GroupController::wheelEvent(const QWheelEvent *from, const QSize &frameSize
             continue;
         }
         auto device = qsc::IDeviceManage::getInstance().getDevice(serial);
-        if (!device) {
+        if (!device || !prepareForwardedInput(device)) {
             continue;
         }
 
@@ -119,7 +143,7 @@ void GroupController::keyEvent(const QKeyEvent *from, const QSize &frameSize, co
             continue;
         }
         auto device = qsc::IDeviceManage::getInstance().getDevice(serial);
-        if (!device) {
+        if (!device || !prepareForwardedInput(device)) {
             continue;
         }
 

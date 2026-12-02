@@ -8,6 +8,7 @@
 #include <QMutex>
 #include <QObject>
 #include <QPushButton>
+#include <QIcon>
 
 class IconHelper : public QObject
 {
@@ -29,6 +30,7 @@ public:
         return _instance;
     }
 
+    QIcon glyphIcon(QChar character, const QColor &color, int size) const;
     void SetIcon(QLabel *lab, QChar c, int size = 10);
     void SetIcon(QPushButton *btn, QChar c, int size = 10);
 };

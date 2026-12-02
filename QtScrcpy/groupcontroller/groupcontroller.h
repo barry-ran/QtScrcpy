@@ -15,6 +15,7 @@ public:
     void updateDeviceState(const QString& serial);
     void addDevice(const QString& serial);
     void removeDevice(const QString& serial);
+    void suspendFollowerKeyMaps(const QString &hostSerial);
 
 private:
     // DeviceObserver
