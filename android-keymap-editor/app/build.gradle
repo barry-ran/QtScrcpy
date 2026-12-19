@@ -1,0 +1,25 @@
+buildscript {
+    configurations.classpath {
+        resolutionStrategy.force 'org.jetbrains.kotlin:kotlin-reflect:2.2.10'
+    }
+}
+
+plugins {
+    id 'com.android.application' version '8.13.1'
+}
+
+android {
+    namespace 'org.qtscrcpy.keymapeditor'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'org.qtscrcpy.keymapeditor'
+        minSdk 26
+        targetSdk 36
+        versionCode 27
+        versionName '0.27'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

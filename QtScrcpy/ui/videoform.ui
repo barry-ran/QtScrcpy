@@ -22,7 +22,7 @@
 	border-width: 150px 142px 85px 142px;
 }</string>
   </property>
-  <layout class="QVBoxLayout" name="verticalLayout">
+  <layout class="QHBoxLayout" name="displayLayout" stretch="1">
    <property name="spacing">
     <number>0</number>
    </property>

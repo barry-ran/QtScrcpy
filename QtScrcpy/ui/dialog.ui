@@ -452,6 +452,116 @@
           </widget>
          </item>
          <item>
+          <layout class="QFormLayout" name="startAudioModeLayout">
+           <property name="fieldGrowthPolicy">
+            <enum>QFormLayout::AllNonFixedFieldsGrow</enum>
+           </property>
+           <item row="0" column="0">
+            <widget class="QLabel" name="startAudioModeLabel">
+             <property name="text">
+              <string>Audio mode</string>
+             </property>
+             <property name="buddy">
+              <cstring>startAudioModeBox</cstring>
+             </property>
+            </widget>
+           </item>
+           <item row="0" column="1">
+            <widget class="QComboBox" name="startAudioModeBox">
+             <item>
+              <property name="text">
+               <string>No audio</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string>Play on computer</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string>Play on computer and mute phone</string>
+              </property>
+             </item>
+            </widget>
+           </item>
+           <item row="1" column="0">
+            <widget class="QLabel" name="startAudioQualityLabel">
+             <property name="text">
+              <string>Audio quality</string>
+             </property>
+             <property name="buddy">
+              <cstring>startAudioQualityBox</cstring>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="1">
+            <widget class="QComboBox" name="startAudioQualityBox">
+             <property name="toolTip">
+              <string>Choose native AAC, uncompressed PCM, or sndcpy compatibility.</string>
+             </property>
+             <item>
+              <property name="text">
+               <string>Compatibility (sndcpy)</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string>Economy (AAC, 64 kbps)</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string>Balanced (AAC, 96 kbps)</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string>High (AAC, 160 kbps)</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string>Uncompressed (native PCM)</string>
+              </property>
+             </item>
+            </widget>
+           </item>
+           <item row="2" column="0">
+            <widget class="QLabel" name="startAudioBufferLabel">
+             <property name="text">
+              <string>Playback buffer</string>
+             </property>
+             <property name="buddy">
+              <cstring>startAudioBufferBox</cstring>
+             </property>
+            </widget>
+           </item>
+           <item row="2" column="1">
+            <widget class="QComboBox" name="startAudioBufferBox">
+             <property name="toolTip">
+              <string>A smaller playback buffer reduces delay and may cause audio dropouts.</string>
+             </property>
+             <item>
+              <property name="text">
+               <string>Low delay (80 ms)</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string>Balanced (110 ms)</string>
+              </property>
+             </item>
+             <item>
+              <property name="text">
+               <string>Stable (150 ms)</string>
+              </property>
+             </item>
+            </widget>
+           </item>
+          </layout>
+         </item>
+         <item>
           <widget class="QWidget" name="configWidget6" native="true">
            <property name="sizePolicy">
             <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
@@ -699,66 +809,6 @@
               </property>
               <property name="autoDefault">
                <bool>false</bool>
-              </property>
-             </widget>
-            </item>
-           </layout>
-          </widget>
-         </item>
-         <item>
-          <widget class="QWidget" name="configWidget4" native="true">
-           <property name="sizePolicy">
-            <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-             <horstretch>0</horstretch>
-             <verstretch>0</verstretch>
-            </sizepolicy>
-           </property>
-           <layout class="QHBoxLayout" name="horizontalLayout_8">
-            <property name="leftMargin">
-             <number>0</number>
-            </property>
-            <property name="topMargin">
-             <number>0</number>
-            </property>
-            <property name="rightMargin">
-             <number>0</number>
-            </property>
-            <property name="bottomMargin">
-             <number>0</number>
-            </property>
-            <item>
-             <widget class="QComboBox" name="gameBox">
-              <property name="sizePolicy">
-               <sizepolicy hsizetype="MinimumExpanding" vsizetype="Preferred">
-                <horstretch>0</horstretch>
-                <verstretch>0</verstretch>
-               </sizepolicy>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QPushButton" name="refreshGameScriptBtn">
-              <property name="sizePolicy">
-               <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-                <horstretch>0</horstretch>
-                <verstretch>0</verstretch>
-               </sizepolicy>
-              </property>
-              <property name="text">
-               <string>refresh script</string>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QPushButton" name="applyScriptBtn">
-              <property name="sizePolicy">
-               <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
-                <horstretch>0</horstretch>
-                <verstretch>0</verstretch>
-               </sizepolicy>
-              </property>
-              <property name="text">
-               <string>apply</string>
               </property>
              </widget>
             </item>

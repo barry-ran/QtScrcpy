@@ -1,0 +1,6 @@
+<!-- Tabler Icons, MIT License (see TablerIcons-LICENSE.txt). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:strokeColor="#ffffff" android:strokeWidth="2" android:strokeLineCap="round"
+        android:strokeLineJoin="round" android:pathData="M2 8a2 2 0 0 1 2 -2h16a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2z M6 10v.01 M10 10v.01 M14 10v.01 M18 10v.01 M6 14v.01 M18 14v.01 M10 14h4"/>
+</vector>

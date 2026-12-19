@@ -1,0 +1,22 @@
+<resources>
+    <color name="surface">#F4F7F5</color>
+    <color name="card">#FFFFFF</color>
+    <color name="control_surface">#E5EEE8</color>
+    <color name="text">#182820</color>
+    <color name="muted">#4C6054</color>
+    <color name="accent">#36684D</color>
+    <style name="KeymapTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:windowBackground">@color/surface</item>
+        <item name="android:statusBarColor">@color/surface</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">@color/surface</item>
+    </style>
+    <style name="KeymapSessionTheme" parent="KeymapTheme">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowDisablePreview">true</item>
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:backgroundDimEnabled">false</item>
+    </style>
+</resources>

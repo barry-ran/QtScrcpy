@@ -5,7 +5,8 @@
 #include <QWidget>
 
 #include "../QtScrcpyCore/include/QtScrcpyCore.h"
-#include "magneticwidget.h"
+class QSlider;
+class VideoForm;
 
 namespace Ui
 {
@@ -13,21 +14,18 @@ namespace Ui
 }
 
 class Device;
-class ToolForm : public MagneticWidget
+class ToolForm : public QWidget
 {
     Q_OBJECT
 
 public:
-    explicit ToolForm(QWidget *adsorbWidget, AdsorbPositions adsorbPos);
+    explicit ToolForm(VideoForm *videoForm);
     ~ToolForm();
 
     void setSerial(const QString& serial);
     bool isHost();
 
 protected:
-    void mousePressEvent(QMouseEvent *event);
-    void mouseReleaseEvent(QMouseEvent *event);
-    void mouseMoveEvent(QMouseEvent *event);
 
     void showEvent(QShowEvent *event);
     void hideEvent(QHideEvent *event);
@@ -61,7 +59,8 @@ private:
 
 private:
     Ui::ToolForm *ui;
-    QPoint m_dragPosition;
+    QPointer<VideoForm> m_videoForm;
+    QSlider *m_opacitySlider = nullptr;
     QString m_serial;
     bool m_showTouch = false;
     bool m_cameraTorch = false;

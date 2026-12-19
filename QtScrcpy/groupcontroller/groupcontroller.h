@@ -15,10 +15,12 @@ public:
     void updateDeviceState(const QString& serial);
     void addDevice(const QString& serial);
     void removeDevice(const QString& serial);
+    void suspendFollowerKeyMaps(const QString &hostSerial);
 
 private:
     // DeviceObserver
     void mouseEvent(const QMouseEvent *from, const QSize &frameSize, const QSize &showSize) override;
+    void mouseLookDelta(const QPointF &delta, const QSize &frameSize, const QSize &showSize) override;
     void wheelEvent(const QWheelEvent *from, const QSize &frameSize, const QSize &showSize) override;
     void keyEvent(const QKeyEvent *from, const QSize &frameSize, const QSize &showSize) override;
 

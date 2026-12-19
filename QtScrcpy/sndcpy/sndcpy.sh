@@ -1,46 +1,42 @@
 #!/bin/bash
 
-echo Begin Runing...
-SNDCPY_PORT=28200
+set -e
+
+ADB="${QTSCRCPY_SNDCPY_ADB:-./adb}"
 SNDCPY_APK=sndcpy.apk
-ADB=./adb
-
-serial=
-if [[ $# -ge 2 ]]
-then
-    serial="-s $1"
-    SNDCPY_PORT=$2
+SNDCPY_PORT="${2:-28200}"
+device=()
+if [[ -n ${1:-} ]]; then
+    device=(-s "$1")
 fi
 
-echo "Waiting for device $1..."
-$ADB $serial wait-for-device
-echo "Find device $1"
-
-sndcpy_installed=$($ADB $serial shell pm path com.rom1v.sndcpy)
-if [[ $sndcpy_installed == "" ]]; then
-    echo Install $SNDCPY_APK... 
-    $ADB $serial uninstall com.rom1v.sndcpy || echo uninstall failed
-    $ADB $serial install -t -r -g $SNDCPY_APK
-    echo Install $SNDCPY_APK success
+state=$("$ADB" "${device[@]}" get-state)
+if [[ $state != device ]]; then
+    echo "ADB device is not ready." >&2
+    exit 1
 fi
 
-echo Request PROJECT_MEDIA permission...
-$ADB $serial shell appops set com.rom1v.sndcpy PROJECT_MEDIA allow
+installed=$("$ADB" "${device[@]}" shell pm path com.rom1v.sndcpy || true)
+if [[ $installed != package:* ]]; then
+    echo "Installing $SNDCPY_APK..."
+    "$ADB" "${device[@]}" install -t -r -g "$SNDCPY_APK"
+fi
 
-echo Forward port $SNDCPY_PORT...
-$ADB $serial forward tcp:$SNDCPY_PORT localabstract:sndcpy
+if [[ ${3:-} == --install-only ]]; then
+    exit 0
+fi
 
-echo Start $SNDCPY_APK...
-$ADB $serial shell am start com.rom1v.sndcpy/.MainActivity
+if ! "$ADB" "${device[@]}" shell appops set com.rom1v.sndcpy PROJECT_MEDIA allow; then
+    echo "Could not grant PROJECT_MEDIA. Check the phone for an audio capture prompt." >&2
+fi
+"$ADB" "${device[@]}" forward "tcp:$SNDCPY_PORT" localabstract:sndcpy
 
-while ((1))
-do
-    echo Waiting $SNDCPY_APK start...
-    sleep 0.1
-    sndcpy_started=$($ADB shell 'ps | grep com.rom1v.sndcpy')
-    if [[ $sndcpy_started != "" ]]; then
-        break
-    fi
-done
-
-echo Ready playing...
+launch=$("$ADB" "${device[@]}" shell am start -S -W -n com.rom1v.sndcpy/.MainActivity) || {
+    "$ADB" "${device[@]}" forward --remove "tcp:$SNDCPY_PORT" || true
+    exit 1
+}
+printf '%s\n' "$launch"
+if ! grep -q '^[[:space:]]*Status: ok[[:space:]]*$' <<< "$launch"; then
+    "$ADB" "${device[@]}" forward --remove "tcp:$SNDCPY_PORT" || true
+    exit 1
+fi

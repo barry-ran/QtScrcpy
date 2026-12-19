@@ -1,4 +1,4 @@
-﻿#include <QCoreApplication>
+#include <QCoreApplication>
 #include <QFileInfo>
 #include <QSettings>
 #include <QDebug>
@@ -222,6 +222,9 @@ void Config::setUserBootConfig(const UserBootConfig &config)
     m_userData->setValue(COMMON_RECORD_KEY, config.recordPath);
     m_userData->setValue(COMMON_BITRATE_KEY, config.bitRate);
     m_userData->setValue(COMMON_MAX_SIZE_INDEX_KEY, config.maxSizeIndex);
+    m_userData->setValue("StartupAudioMode", static_cast<int>(config.audioMode));
+    m_userData->setValue("StartupAudioQualityIndex", config.audioQualityIndex);
+    m_userData->setValue("StartupAudioBufferIndex", config.audioBufferIndex);
     m_userData->setValue(COMMON_RECORD_FORMAT_INDEX_KEY, config.recordFormatIndex);
     m_userData->setValue(COMMON_FRAMELESS_WINDOW_KEY, config.framelessWindow);
     m_userData->setValue(COMMON_LOCK_ORIENTATION_INDEX_KEY, config.lockOrientationIndex);
@@ -263,6 +266,19 @@ UserBootConfig Config::getUserBootConfig()
     config.recordPath = m_userData->value(COMMON_RECORD_KEY, COMMON_RECORD_DEF).toString();
     config.bitRate = m_userData->value(COMMON_BITRATE_KEY, COMMON_BITRATE_DEF).toUInt();
     config.maxSizeIndex = m_userData->value(COMMON_MAX_SIZE_INDEX_KEY, COMMON_MAX_SIZE_INDEX_DEF).toInt();
+    const int audioMode = m_userData->value("StartupAudioMode", static_cast<int>(config.audioMode)).toInt();
+    if (audioMode >= static_cast<int>(StartupAudioMode::Off) && audioMode <= static_cast<int>(StartupAudioMode::PlayAndMutePhone)) {
+        config.audioMode = static_cast<StartupAudioMode>(audioMode);
+    }
+    const int audioQuality = m_userData->value("StartupAudioQualityIndex", config.audioQualityIndex).toInt();
+    if (audioQuality >= 0 && audioQuality <= 4) {
+        config.audioQualityIndex = audioQuality;
+    }
+    bool validBuffer = false;
+    const int audioBuffer = m_userData->value("StartupAudioBufferIndex", config.audioBufferIndex).toInt(&validBuffer);
+    if (validBuffer && audioBuffer >= 0 && audioBuffer <= 2) {
+        config.audioBufferIndex = audioBuffer;
+    }
     config.recordFormatIndex = m_userData->value(COMMON_RECORD_FORMAT_INDEX_KEY, COMMON_RECORD_FORMAT_INDEX_DEF).toInt();
     config.lockOrientationIndex = m_userData->value(COMMON_LOCK_ORIENTATION_INDEX_KEY, COMMON_LOCK_ORIENTATION_INDEX_DEF).toInt();
     config.framelessWindow = m_userData->value(COMMON_FRAMELESS_WINDOW_KEY, COMMON_FRAMELESS_WINDOW_DEF).toBool();
@@ -319,13 +335,14 @@ bool Config::getTrayMessageShown()
     return shown;
 }
 
-void Config::setRect(const QString &serial, const QRect &rc)
+void Config::setRect(const QString &serial, const QRect &rc, bool maximized)
 {
     m_userData->beginGroup(serial);
     m_userData->setValue(SERIAL_WINDOW_RECT_KEY_X, rc.left());
     m_userData->setValue(SERIAL_WINDOW_RECT_KEY_Y, rc.top());
     m_userData->setValue(SERIAL_WINDOW_RECT_KEY_W, rc.width());
     m_userData->setValue(SERIAL_WINDOW_RECT_KEY_H, rc.height());
+    m_userData->setValue(QStringLiteral("WindowMaximized"), maximized);
     m_userData->endGroup();
     m_userData->sync();
 }
@@ -340,6 +357,14 @@ QRect Config::getRect(const QString &serial)
     rc.setHeight(m_userData->value(SERIAL_WINDOW_RECT_KEY_H, SERIAL_WINDOW_RECT_KEY_DEF).toInt());
     m_userData->endGroup();
     return rc;
+}
+
+bool Config::wasVideoWindowMaximized(const QString &serial) const
+{
+    m_userData->beginGroup(serial);
+    const bool maximized = m_userData->value(QStringLiteral("WindowMaximized"), false).toBool();
+    m_userData->endGroup();
+    return maximized;
 }
 
 void Config::setNickName(const QString &serial, const QString &name)
@@ -486,6 +511,11 @@ QString Config::getLanguage()
     return language;
 }
 
+bool Config::getDarkMode() const
+{
+    return m_settings->value(QStringLiteral(GROUP_COMMON "/DarkMode"), false).toBool();
+}
+
 QString Config::getTitle()
 {
     QString title;
@@ -493,6 +523,50 @@ QString Config::getTitle()
     title = m_settings->value(COMMON_TITLE_KEY, COMMON_TITLE_DEF).toString();
     m_settings->endGroup();
     return title;
+}
+
+QString Config::lastKeyMap() const
+{
+    return m_userData->value(QStringLiteral(GROUP_COMMON "/LastKeyMap")).toString();
+}
+
+void Config::setLastKeyMap(const QString &name)
+{
+    m_userData->setValue(QStringLiteral(GROUP_COMMON "/LastKeyMap"), name);
+    m_userData->sync();
+}
+
+int Config::videoWindowOpacity(const QString &serial) const
+{
+    return qBound(20, m_userData->value(QStringLiteral("VideoWindow/%1/Opacity").arg(serial), 100).toInt(), 100);
+}
+
+void Config::setVideoWindowOpacity(const QString &serial, int opacity)
+{
+    m_userData->setValue(QStringLiteral("VideoWindow/%1/Opacity").arg(serial), qBound(20, opacity, 100));
+    m_userData->sync();
+}
+
+bool Config::reconnectUsbMirror() const
+{
+    return m_userData->value(QStringLiteral(GROUP_COMMON "/ReconnectUsbMirror"), false).toBool();
+}
+
+void Config::setReconnectUsbMirror(bool enabled)
+{
+    m_userData->setValue(QStringLiteral(GROUP_COMMON "/ReconnectUsbMirror"), enabled);
+    m_userData->sync();
+}
+
+bool Config::keyMapLabelsOnly() const
+{
+    return m_userData->value(QStringLiteral(GROUP_COMMON "/KeyMapLabelsOnly"), true).toBool();
+}
+
+void Config::setKeyMapLabelsOnly(bool enabled)
+{
+    m_userData->setValue(QStringLiteral(GROUP_COMMON "/KeyMapLabelsOnly"), enabled);
+    m_userData->sync();
 }
 
 void Config::saveIpHistory(const QString &ip)

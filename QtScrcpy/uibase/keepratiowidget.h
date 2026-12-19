@@ -13,6 +13,7 @@ public:
 
     void setWidget(QWidget *w);
     void setWidthHeightRatio(float widthHeightRatio);
+    void setFitInside(bool enabled);
     const QSize goodSize();
 
 protected:
@@ -21,6 +22,7 @@ protected:
 
 private:
     float m_widthHeightRatio = -1.0f;
+    bool m_fitInside = false;
     QPointer<QWidget> m_subWidget;
     QSize m_goodSize;
 };

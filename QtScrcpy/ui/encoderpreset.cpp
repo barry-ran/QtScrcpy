@@ -9,15 +9,11 @@ namespace {
 // regardless of which file they live in.
 EncoderPreset makeMtkPreset()
 {
-    auto tr = [](const char *sourceText) {
-        return QCoreApplication::translate("PresetConfigDialog", sourceText);
-    };
-
     EncoderPreset preset;
     preset.id = QStringLiteral("mtk");
-    preset.displayName = tr("MTK Encoder");
+    preset.displayName = QCoreApplication::translate("PresetConfigDialog", "MTK Encoder");
     preset.codecName = QStringLiteral("c2.mtk.avc.encoder");
-    preset.warning = tr(
+    preset.warning = QCoreApplication::translate("PresetConfigDialog",
         "This feature is for MediaTek (MTK) devices only.\n"
         "Using on non-MTK devices may cause encoding failure or visual artifacts.");
 
@@ -51,23 +47,23 @@ EncoderPreset makeMtkPreset()
         "vendor.mtk.venc.dynamic.qpbound.max:int=51");
 
     EncoderPresetLevel level0;
-    level0.label = tr("Game Mode (20Mbps, QP≤28)");
-    level0.tooltip = tr("VBR + hard QP cap at 28 + short GOP. The strongest anti-blur shield for real-time gaming.");
-    level0.description = tr("VBR + QP cap at 28 + short GOP (5 frames). Hard ceiling blocks Sticky QP completely — best for real-time gaming.");
+    level0.label = QCoreApplication::translate("PresetConfigDialog", "Game Mode (20Mbps, QP≤28)");
+    level0.tooltip = QCoreApplication::translate("PresetConfigDialog", "VBR + hard QP cap at 28 + short GOP. The strongest anti-blur shield for real-time gaming.");
+    level0.description = QCoreApplication::translate("PresetConfigDialog", "VBR + QP cap at 28 + short GOP (5 frames). Hard ceiling blocks Sticky QP completely — best for real-time gaming.");
     level0.options = gameMode;
     level0.bitRate = 20000000;
 
     EncoderPresetLevel level1;
-    level1.label = tr("Balanced (8Mbps, QP≤35)");
-    level1.tooltip = tr("Standard anti-blur protection with optimal visual quality. Recommended for daily use.");
-    level1.description = tr("VBR + QP cap at 35 + standard GOP. Matches default visual quality while preventing QP runaway. Ideal for daily use.");
+    level1.label = QCoreApplication::translate("PresetConfigDialog", "Balanced (8Mbps, QP≤35)");
+    level1.tooltip = QCoreApplication::translate("PresetConfigDialog", "Standard anti-blur protection with optimal visual quality. Recommended for daily use.");
+    level1.description = QCoreApplication::translate("PresetConfigDialog", "VBR + QP cap at 35 + standard GOP. Matches default visual quality while preventing QP runaway. Ideal for daily use.");
     level1.options = common;
     level1.bitRate = 8000000;
 
     EncoderPresetLevel level2;
-    level2.label = tr("Power Saver (4Mbps, QP≤35)");
-    level2.tooltip = tr("Maximum power saving: low-power ME + single ref frame. Saves most encoder power for non-gaming scenarios.");
-    level2.description = tr("VBR + QP cap at 35 + disabled visual optimizations + low-power ME + single ref frame. Maximum power saving for non-intensive scenarios.");
+    level2.label = QCoreApplication::translate("PresetConfigDialog", "Power Saver (4Mbps, QP≤35)");
+    level2.tooltip = QCoreApplication::translate("PresetConfigDialog", "Maximum power saving: low-power ME + single ref frame. Saves most encoder power for non-gaming scenarios.");
+    level2.description = QCoreApplication::translate("PresetConfigDialog", "VBR + QP cap at 35 + disabled visual optimizations + low-power ME + single ref frame. Maximum power saving for non-intensive scenarios.");
     level2.options = common + QStringLiteral(",") + visualOpt
                      + QStringLiteral(",") + meLowPower
                      + QStringLiteral(",") + extreme;

@@ -8,6 +8,10 @@
 #include <QSystemTrayIcon>
 #include <QListWidget>
 #include <QTimer>
+#include <QDeadlineTimer>
+#include <QHash>
+
+#include <functional>
 
 
 #include "adbprocess.h"
@@ -26,7 +30,13 @@ class QLineEdit;
 class QCheckBox;
 class QGroupBox;
 class QPushButton;
+class QProgressBar;
+class QLabel;
+class QTabWidget;
 class QSpinBox;
+class QProcess;
+class ControlOnlyWindow;
+enum class StartupAudioMode;
 class Dialog : public QWidget
 {
     Q_OBJECT
@@ -58,12 +68,10 @@ private slots:
     void on_stopAdbBtn_clicked();
     void on_clearOut_clicked();
     void on_stopAllServerBtn_clicked();
-    void on_refreshGameScriptBtn_clicked();
-    void on_applyScriptBtn_clicked();
     void on_recordScreenCheck_clicked(bool checked);
     void on_usbConnectBtn_clicked();
     void on_wifiConnectBtn_clicked();
-    void on_connectedPhoneList_itemDoubleClicked(QListWidgetItem *item);
+    void on_connectedPhoneList_itemClicked(QListWidgetItem *item);
     void on_updateNameBtn_clicked();
     void on_useSingleModeCheck_clicked();
     void on_serialBox_currentIndexChanged(const QString &arg1);
@@ -90,7 +98,6 @@ private:
     void updateBootConfig(bool toView = true);
     void execAdbCmd();
     void delayMs(int ms);
-    QString getGameScript(const QString &fileName);
     void slotActivated(QSystemTrayIcon::ActivationReason reason);
     int findDeviceFromeSerialBox(bool wifi);
     quint32 getBitRate();
@@ -110,6 +117,37 @@ private:
 
     void showPortEditMenu(const QPoint &pos);
     void syncPresetLevelToUi();
+    void beginConnectionAttempt(const QString &serial, const QString &status);
+    void updateConnectionStatus(const QString &status);
+    void finishConnectionAttempt(const QString &status);
+    void failConnectionAttempt(const QString &serial, const QString &failureMessage = QString());
+    QString connectionDeviceLabel(const QString &serial);
+    bool focusExistingDeviceWindow(const QString &serial);
+    void startServerForSelectedDevice(const QString &targetSerial = {});
+    void connectWirelessTransport(bool startSession);
+    void startControlOnly(const QString &serial);
+    bool m_controlWithoutDisplay = false;
+    void requestDeviceConnection(qsc::DeviceParams params);
+    struct MirrorAudio
+    {
+        StartupAudioMode mode{};
+        bool native = false;
+        int bufferMs = 150;
+        qsc::DeviceParams retryParams;
+    };
+    void startDeviceConnection(qsc::DeviceParams params, const MirrorAudio &audio);
+    bool retryNativeAudioStartup(const QString &serial, const MirrorAudio &audio, bool reachedDevice);
+    void startMirrorSndcpy(const QString &serial, const MirrorAudio &audio);
+    void startMirrorNativeAudio(const QPointer<qsc::IDevice> &device, const MirrorAudio &audio);
+    void stopAudio();
+    QWidget *createSensorPrivacyPanel(QWidget *parent);
+    QCheckBox *createReconnectOption(QWidget *parent);
+    void pollReconnect();
+    void updateReconnect(const QString &devices, const QString &singleUsbSerial);
+    void rememberConnection(const qsc::DeviceParams &params);
+    void cancelReconnect(const QString &serial = {});
+    using AdbCompletion = std::function<void(bool, const QString &)>;
+    QProcess *runDeviceOptionAdb(const QStringList &args, const AdbCompletion &completion);
 
 protected:
     void closeEvent(QCloseEvent *event);
@@ -120,6 +158,7 @@ private:
     QSystemTrayIcon *m_hideIcon;
     QGroupBox *m_advancedDisplayGroup = nullptr;
     QComboBox *m_configLanguageBox = nullptr;
+    QComboBox *m_configThemeBox = nullptr;
     QLineEdit *m_configTitleEdit = nullptr;
     QLineEdit *m_configPushPathEdit = nullptr;
     QSpinBox *m_configMaxFpsSpin = nullptr;
@@ -145,10 +184,38 @@ private:
     QAction *m_showWindow;
     QAction *m_quit;
     AudioOutput m_audioOutput;
+    QHash<QString, MirrorAudio> m_pendingMirrorAudio;
+    QString m_mirrorAudioSerial;
     QTimer m_autoUpdatetimer;
     quint32 m_prevBitRate = 2000000;
     int m_prevMaxSizeIndex = 0;
     QPointer<PresetConfigDialog> m_presetDialog;
+    QLabel *m_connectionStatusLabel = nullptr;
+    QString m_displayedSerial;
+    QList<QPair<QString, QString>> m_displayingDevices;
+    QProgressBar *m_connectionProgressBar = nullptr;
+    QPushButton *m_connectionDiagnosticsButton = nullptr;
+    QTabWidget *m_configTabs = nullptr;
+    QWidget *m_diagnosticsPage = nullptr;
+    QComboBox *m_sensorPrivacyDevice = nullptr;
+    bool m_connectionInProgress = false;
+    QString m_pendingConnectionSerial;
+    struct RecoverableConnection
+    {
+        bool wireless = false;
+        qsc::DeviceParams params;
+        QString transportId;
+        QDeadlineTimer reconnectDeadline;
+        QDeadlineTimer wirelessRetry;
+        bool connected = false;
+        bool waiting = false;
+        bool transportConfirmed = false;
+        bool sawLoss = false;
+    };
+    QHash<QString, RecoverableConnection> m_recoverableConnections;
+    QTimer m_reconnectTimer;
+    QHash<QString, QPointer<ControlOnlyWindow>> m_controlOnlyWindows;
+    QPointer<QProcess> m_reconnectProcess;
 };
 
 #endif // DIALOG_H
