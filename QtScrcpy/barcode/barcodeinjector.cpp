@@ -90,6 +90,8 @@ void BarcodeInjector::sendUnicodeText(const QString &text) const
             }
         }
     }
+#else
+    Q_UNUSED(text);
 #endif
 }
 

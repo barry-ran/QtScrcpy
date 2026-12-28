@@ -526,7 +526,7 @@ void BarcodeRegionOverlay::paintEvent(QPaintEvent *)
     p.setBrush(QColor(0, 0, 0, 90));
     QRegion shade(rect());
     shade = shade.subtracted(QRegion(rc));
-    for (const QRect &r : shade.rects()) {
+    for (const QRect &r : shade) {
         p.drawRect(r);
     }
 
