@@ -6,12 +6,16 @@ on:
       - '!QtScrcpy/res/**'
       - '.github/workflows/ubuntu.yml'
       - 'ci/linux/**'
+      - 'ci/**'
+      - 'CMakeLists.txt'
+      - 'third_party/**'
   pull_request:
     paths:
       - 'QtScrcpy/**'
       - '!QtScrcpy/res/**'
       - '.github/workflows/ubuntu.yml'
       - 'ci/linux/**'
+      - 'ci/**'
       - 'CMakeLists.txt'
       - 'third_party/**'
 jobs:
