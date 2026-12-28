@@ -346,6 +346,16 @@
               </property>
              </widget>
             </item>
+            <item>
+             <widget class="QPushButton" name="barcodeSettingBtn">
+              <property name="toolTip">
+               <string>设置条码识别与PC扫码枪输出</string>
+              </property>
+              <property name="text">
+               <string>扫码设置</string>
+              </property>
+             </widget>
+            </item>
            </layout>
           </widget>
          </item>

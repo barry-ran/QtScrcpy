@@ -171,6 +171,23 @@ set(QC_AUDIO_SOURCES
 )
 source_group(audio FILES ${QC_AUDIO_SOURCES})
 
+# barcode scanner (1D/2D recognition + PC scanner input)
+set(QC_BARCODE_SOURCES
+    barcode/barcodeconfig.h
+    barcode/barcodescanner.h
+    barcode/barcodescanner.cpp
+    barcode/barcodeinjector.h
+    barcode/barcodeinjector.cpp
+    barcode/barcodeconfigdialog.h
+    barcode/barcodeconfigdialog.cpp
+    barcode/barcodeconfigdialog.ui
+    barcode/barcodefeedback.h
+    barcode/barcodefeedback.cpp
+    barcode/barcodevolumelistener.h
+    barcode/barcodevolumelistener.cpp
+)
+source_group(barcode FILES ${QC_BARCODE_SOURCES})
+
 # ui
 set(QC_UI_SOURCES
     ui/toolform.h
@@ -279,6 +296,7 @@ set(QC_PROJECT_SOURCES
     ${QC_GROUP_CONTROLLER}
     ${QC_PLANTFORM_SOURCES}
     ${QC_AUDIO_SOURCES}
+    ${QC_BARCODE_SOURCES}
 )
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
@@ -305,6 +323,7 @@ target_include_directories(${PROJECT_NAME} PRIVATE util)
 target_include_directories(${PROJECT_NAME} PRIVATE uibase)
 target_include_directories(${PROJECT_NAME} PRIVATE ui)
 target_include_directories(${PROJECT_NAME} PRIVATE render)
+target_include_directories(${PROJECT_NAME} PRIVATE barcode)
 
 # output dir
 # https://cmake.org/cmake/help/latest/prop_gbl/GENERATOR_IS_MULTI_CONFIG.html
@@ -410,4 +429,5 @@ add_subdirectory(QtScrcpyCore)
 target_link_libraries(${PROJECT_NAME} PRIVATE
     ${LINK_LIBS}
     QtScrcpyCore
+    ZXing
 )

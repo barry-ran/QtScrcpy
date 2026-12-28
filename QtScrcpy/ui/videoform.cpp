@@ -1,5 +1,7 @@
 // #include <QDesktopWidget>
 #include <QCoreApplication>
+#include <QDateTime>
+#include <QDir>
 #include <QFileInfo>
 #include <QLabel>
 #include <QMessageBox>
@@ -13,11 +15,19 @@
 #include <QTimer>
 #include <QWindow>
 #include <QtWidgets/QHBoxLayout>
+#include <QElapsedTimer>
+#include <QOpenGLWidget>
 
 #if defined(Q_OS_WIN32)
 #include <Windows.h>
 #endif
 
+#include "barcode/barcodeconfig.h"
+#include "barcode/barcodeconfigdialog.h"
+#include "barcode/barcodefeedback.h"
+#include "barcode/barcodeinjector.h"
+#include "barcode/barcodescanner.h"
+#include "barcode/barcodevolumelistener.h"
 #include "config.h"
 #include "iconhelper.h"
 #include "qyuvopenglwidget.h"
@@ -41,6 +51,24 @@ VideoForm::VideoForm(bool framelessWindow, bool skin, bool showToolbar, int deco
             device->resizeDisplay(m_pendingDisplaySize);
         }
     });
+    m_barcodeScanner = new BarcodeScanner(this);
+    m_barcodeInjector = new BarcodeInjector(this);
+    m_barcodeFeedback = new BarcodeFeedback(this);
+    m_volumeListener = new BarcodeDeviceInputListener(this);
+    connect(m_volumeListener, &BarcodeDeviceInputListener::deviceInput, this, [this](int) {
+        triggerBarcodeScan();
+    });
+    m_triggerTimer.setInterval(100);
+    connect(&m_triggerTimer, &QTimer::timeout, this, [this]() {
+        if (m_triggerDeadline && QDateTime::currentMSecsSinceEpoch() >= m_triggerDeadline) {
+            m_triggerDeadline = 0;
+            m_triggerTimer.stop();
+            m_barcodeFeedback->playFail();
+        }
+    });
+    m_barcodeConfig = Config::getInstance().getBarcodeConfig();
+    applyBarcodeConfig(m_barcodeConfig);
+
     initUI();
     installShortcut();
     updateShowSize(size());
@@ -147,6 +175,24 @@ void VideoForm::initUI()
         m_videoWidget->setMouseTracking(true);
     }
     ui->keepRatioWidget->setMouseTracking(true);
+
+    // 识别区域叠加层：透明且不拦截鼠标事件，附着在视频画面上
+    QWidget *vw = videoWidget();
+    if (vw) {
+        m_barcodeOverlay = new BarcodeRegionOverlay(vw);
+        m_barcodeOverlay->hide();
+        m_barcodeOverlay->raise();
+        vw->installEventFilter(this);
+    }
+}
+
+bool VideoForm::eventFilter(QObject *watched, QEvent *event)
+{
+    if (m_barcodeOverlay && watched == videoWidget() && event->type() == QEvent::Resize) {
+        m_barcodeOverlay->setGeometry(videoWidget()->rect());
+        m_barcodeOverlay->raise();
+    }
+    return QWidget::eventFilter(watched, event);
 }
 
 QRect VideoForm::getGrabCursorRect()
@@ -239,6 +285,16 @@ void VideoForm::updateRender(int width, int height, uint8_t* dataY, uint8_t* dat
     }
     m_videoWidget->setFrameSize(QSize(width, height));
     m_videoWidget->updateTextures(dataY, dataU, dataV, linesizeY, linesizeU, linesizeV);
+
+    // 低频保存最近一帧手机摄像头灰度画面（约 4fps），供“框选识别区域”展示真实画面
+    qint64 previewNow = QDateTime::currentMSecsSinceEpoch();
+    if (linesizeY > 0 && height > 0 && previewNow - m_lastPreviewTime >= 250) {
+        QMutexLocker locker(&m_barcodeMutex);
+        m_lastPreviewTime = previewNow;
+        m_lastFrameY = QByteArray(reinterpret_cast<const char *>(dataY), linesizeY * height);
+        m_lastFrameSize = QSize(width, height);
+        m_lastFrameLinesize = linesizeY;
+    }
 }
 
 void VideoForm::setSerial(const QString &serial)
@@ -249,6 +305,11 @@ void VideoForm::setSerial(const QString &serial)
     if (m_flexDisplay) {
         ui->keepRatioWidget->setWidthHeightRatio(-1.0f);
     }
+    {
+        QMutexLocker locker(&m_barcodeMutex);
+        m_barcodeActive = m_barcodeConfig.enabled && !m_serial.isEmpty() && device && device->isCameraMode();
+    }
+    applyBarcodeConfig(m_barcodeConfig);
 }
 
 void VideoForm::showToolForm(bool show)
@@ -709,6 +770,201 @@ void VideoForm::grabCursor(bool grab)
 void VideoForm::onFrame(int width, int height, uint8_t *dataY, uint8_t *dataU, uint8_t *dataV, int linesizeY, int linesizeU, int linesizeV)
 {
     updateRender(width, height, dataY, dataU, dataV, linesizeY, linesizeU, linesizeV);
+    processBarcodeFrame(width, height, dataY, linesizeY);
+}
+
+void VideoForm::applyBarcodeConfig(const BarcodeConfig &config)
+{
+    QMutexLocker locker(&m_barcodeMutex);
+    m_barcodeConfig = config;
+    // 仅在手机摄像头画面上识别条码，屏幕投屏模式不启用
+    auto device = qsc::IDeviceManage::getInstance().getDevice(m_serial);
+    m_barcodeActive = config.enabled && !m_serial.isEmpty() && device && device->isCameraMode();
+    if (m_barcodeScanner) {
+        m_barcodeScanner->setFormatMode(config.formatMode);
+        m_barcodeScanner->setRegion(config.useRegion ? config.region() : QRectF(0.0, 0.0, 1.0, 1.0));
+    }
+    if (m_barcodeOverlay) {
+        // 只在摄像头模式且启用区域限制时显示识别框
+        auto device = qsc::IDeviceManage::getInstance().getDevice(m_serial);
+        const bool showOverlay = m_barcodeActive && config.useRegion && device && device->isCameraMode();
+        m_barcodeOverlay->setVisible(showOverlay);
+        if (showOverlay) {
+            m_barcodeOverlay->setGeometry(videoWidget()->rect());
+            m_barcodeOverlay->setRegion(config.region());
+            m_barcodeOverlay->raise();
+        }
+    }
+    if (!config.enabled) {
+        m_lastBarcode.clear();
+        m_candidateBarcode.clear();
+        m_candidateCount = 0;
+        m_lastBarcodeTime = 0;
+    }
+
+    if (m_barcodeFeedback) {
+        m_barcodeFeedback->setEnabled(config.soundEnabled);
+    }
+
+    // 音量键模式(1)：监听音量键；点击屏幕模式(2)：监听手机触摸屏 BTN_TOUCH
+    if (m_volumeListener) {
+        if (m_barcodeActive && (config.scanMode == 1 || config.scanMode == 2)) {
+            const bool watchTouch = (config.scanMode == 2);
+            if (!m_volumeListener->isRunning() || m_volumeListener->watchTouch() != watchTouch) {
+                QString adbPath = QString::fromLocal8Bit(qgetenv("QTSCRCPY_ADB_PATH"));
+                if (!adbPath.isEmpty() && !QFileInfo(adbPath).isAbsolute()) {
+                    // QTSCRCPY_ADB_PATH 是相对当前工作目录的路径（与 AdbProcessImpl 一致）
+                    adbPath = QFileInfo(QDir::currentPath(), adbPath).absoluteFilePath();
+                }
+                if (adbPath.isEmpty() || !QFileInfo(adbPath).isFile()) {
+                    adbPath = QCoreApplication::applicationDirPath() + "/adb.exe";
+                }
+                m_volumeListener->start(m_serial, adbPath, watchTouch);
+            }
+        } else {
+            m_volumeListener->stop();
+        }
+    }
+
+    // 摄像头窗口置顶（工具栏隐藏时也能生效）
+    if (m_barcodeActive && config.windowOnTop) {
+        if (!m_onTopByConfig) {
+            m_onTopByConfig = true;
+            staysOnTop(true);
+            if (m_toolForm) {
+                m_toolForm->setOnTop(true);
+            }
+        }
+    } else if (m_onTopByConfig) {
+        m_onTopByConfig = false;
+        staysOnTop(false);
+        if (m_toolForm) {
+            m_toolForm->setOnTop(false);
+        }
+    }
+}
+
+void VideoForm::triggerBarcodeScan()
+{
+    BarcodeConfig config;
+    {
+        QMutexLocker locker(&m_barcodeMutex);
+        config = m_barcodeConfig;
+    }
+    if (!m_barcodeActive || config.scanMode < 1 || config.scanMode > 2) {
+        return;
+    }
+    // 音量键/点击屏幕：开启 1.5 秒的识别窗口，期间命中即输出并播放成功提示音
+    m_candidateBarcode.clear();
+    m_candidateCount = 0;
+    m_triggerDeadline = QDateTime::currentMSecsSinceEpoch() + 1500;
+    m_triggerTimer.start();
+    qInfo() << "[Barcode] trigger scanning (mode" << config.scanMode << ")";
+}
+
+void VideoForm::captureScannerTargetWindow()
+{
+    if (m_barcodeInjector) {
+        m_barcodeInjector->captureTargetWindow();
+    }
+}
+
+QPixmap VideoForm::grabCurrentFrame() const
+{
+    QWidget *vw = videoWidget();
+    if (!vw) {
+        return QPixmap();
+    }
+    return vw->grab();
+}
+
+QPixmap VideoForm::grabLastYFrame() const
+{
+    QMutexLocker locker(&m_barcodeMutex);
+    if (m_lastFrameY.isEmpty() || m_lastFrameSize.isEmpty() || m_lastFrameLinesize <= 0) {
+        return QPixmap();
+    }
+    const int w = m_lastFrameSize.width();
+    const int h = m_lastFrameSize.height();
+    const int stride = m_lastFrameLinesize;
+
+    // 把 Y 灰度平面转成 QImage，展示真实手机摄像头画面用于框选区域
+    QImage image(w, h, QImage::Format_Grayscale8);
+    for (int y = 0; y < h; ++y) {
+        memcpy(image.scanLine(y), m_lastFrameY.constData() + y * stride, static_cast<size_t>(w));
+    }
+    return QPixmap::fromImage(image);
+}
+
+void VideoForm::processBarcodeFrame(int width, int height, const uint8_t *dataY, int linesizeY)
+{
+    if (!m_barcodeScanner || !m_barcodeInjector) {
+        return;
+    }
+    BarcodeConfig config;
+    qint64 now = QDateTime::currentMSecsSinceEpoch();
+    {
+        QMutexLocker locker(&m_barcodeMutex);
+        if (!m_barcodeActive) {
+            return;
+        }
+        // 先节流再解码，约 12fps，避免每帧都调用 ZXing 占满 CPU
+        if (now - m_lastScanTime < 80) {
+            return;
+        }
+        m_lastScanTime = now;
+        config = m_barcodeConfig;
+    }
+
+    // 触发模式（1=音量键，2=点击屏幕）：只在触发后的识别窗口内解码
+    if (config.scanMode >= 1 && (!m_triggerDeadline || now > m_triggerDeadline)) {
+        return;
+    }
+
+    BarcodeScanner::Result result = m_barcodeScanner->decodeYPlane(width, height, dataY, linesizeY);
+    if (!result.valid || result.text.isEmpty()) {
+        return;
+    }
+
+    QString confirmed;
+    {
+        QMutexLocker locker(&m_barcodeMutex);
+        if (!m_barcodeActive) {
+            return;
+        }
+        // 多帧连续确认：只有连续 N 次解出完全一致的内容才输出，
+        // 过滤单帧模糊导致的 Code128 码字误判（如 XK012639Ez$ /）。
+        if (result.text == m_candidateBarcode) {
+            ++m_candidateCount;
+        } else {
+            m_candidateBarcode = result.text;
+            m_candidateCount = 1;
+        }
+        const int required = qMax(1, config.confirmCount);
+        if (m_candidateCount < required) {
+            return;
+        }
+        m_candidateCount = 0;
+        m_candidateBarcode.clear();
+
+        // 相同内容按去重复隔过滤
+        if (result.text == m_lastBarcode && now - m_lastBarcodeTime < config.repeatIntervalMs) {
+            return;
+        }
+        m_lastBarcode = result.text;
+        m_lastBarcodeTime = now;
+        confirmed = result.text;
+        if (m_triggerDeadline) {
+            m_triggerDeadline = 0;
+            m_triggerTimer.stop();
+        }
+    }
+
+    qInfo() << "[Barcode]" << result.format.toUtf8().constData() << confirmed.toUtf8().constData();
+    m_barcodeInjector->inject(confirmed, config);
+    if (m_barcodeFeedback) {
+        m_barcodeFeedback->playSuccess();
+    }
 }
 
 void VideoForm::onFrameMetal(void *cvPixelBuffer, int width, int height)
@@ -777,6 +1033,18 @@ void VideoForm::mousePressEvent(QMouseEvent *event)
 
     QWidget *vw = videoWidget();
     if (vw && vw->geometry().contains(event->pos())) {
+        // 点击屏幕触发模式：点击画面任意位置只启动扫码，不转发触摸给手机（避免触发相机对焦打断识别）
+        if (event->button() == Qt::LeftButton) {
+            BarcodeConfig cfg;
+            {
+                QMutexLocker locker(&m_barcodeMutex);
+                cfg = m_barcodeConfig;
+            }
+            if (m_barcodeActive && cfg.scanMode == 2) {
+                triggerBarcodeScan();
+                return;
+            }
+        }
         if (!device) {
             return;
         }

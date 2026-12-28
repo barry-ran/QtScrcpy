@@ -13,6 +13,8 @@ on:
       - '!QtScrcpy/res/**'
       - '.github/workflows/windows.yml'
       - 'ci/win**'
+      - 'CMakeLists.txt'
+      - 'third_party/**'
 jobs:
   build:
     name: Build

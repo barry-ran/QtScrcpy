@@ -12,6 +12,8 @@ on:
       - '!QtScrcpy/res/**'
       - '.github/workflows/ubuntu.yml'
       - 'ci/linux/**'
+      - 'CMakeLists.txt'
+      - 'third_party/**'
 jobs:
   build:
     name: Build

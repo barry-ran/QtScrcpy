@@ -23,6 +23,7 @@ public:
 
     void setSerial(const QString& serial);
     bool isHost();
+    void setOnTop(bool onTop);
 
 protected:
     void mousePressEvent(QMouseEvent *event);
@@ -53,11 +54,13 @@ private slots:
     void on_groupControlBtn_clicked();
     void on_openScreenBtn_clicked();
     void on_clipboardBtn_clicked();
+    void on_onTopBtn_clicked();
 
 private:
     void initStyle();
     void updateGroupControl();
     void updateCameraMode();
+    void updateOnTopStyle();
 
 private:
     Ui::ToolForm *ui;
@@ -66,6 +69,7 @@ private:
     bool m_showTouch = false;
     bool m_cameraTorch = false;
     bool m_isHost = false;
+    bool m_onTop = false;
 };
 
 #endif // TOOLFORM_H

@@ -10,6 +10,8 @@ on:
       - 'QtScrcpy/**'
       - '!QtScrcpy/res/**'
       - '.github/workflows/macos.yml'
+      - 'CMakeLists.txt'
+      - 'third_party/**'
 jobs:
   build:
     name: Build

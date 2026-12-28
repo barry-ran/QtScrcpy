@@ -112,7 +112,7 @@
 #define COMMON_PRESET_LEVEL_DEF 1
 
 #define COMMON_VIDEO_SOURCE_KEY "VideoSource"
-#define COMMON_VIDEO_SOURCE_DEF 0
+#define COMMON_VIDEO_SOURCE_DEF 1  // 默认相机模式（扫码枪）
 
 #define COMMON_CAMERA_FACING_KEY "CameraFacing"
 #define COMMON_CAMERA_FACING_DEF 0
@@ -254,6 +254,49 @@ void Config::setUserBootConfig(const UserBootConfig &config)
     m_userData->setValue("StartApp", config.startApp);
     m_userData->endGroup();
     m_userData->sync();
+}
+
+void Config::setBarcodeConfig(const BarcodeConfig &config)
+{
+    m_userData->beginGroup(GROUP_COMMON);
+    m_userData->setValue("BarcodeEnabled", config.enabled);
+    m_userData->setValue("BarcodeScanMode", config.scanMode);
+    m_userData->setValue("BarcodeSoundEnabled", config.soundEnabled);
+    m_userData->setValue("BarcodeWindowOnTop", config.windowOnTop);
+    m_userData->setValue("BarcodeFormatMode", config.formatMode);
+    m_userData->setValue("BarcodeUseRegion", config.useRegion);
+    m_userData->setValue("BarcodeRegionX", config.regionX);
+    m_userData->setValue("BarcodeRegionY", config.regionY);
+    m_userData->setValue("BarcodeRegionW", config.regionW);
+    m_userData->setValue("BarcodeRegionH", config.regionH);
+    m_userData->setValue("BarcodeAppendEnter", config.appendEnter);
+    m_userData->setValue("BarcodeRestoreFocus", config.restoreFocus);
+    m_userData->setValue("BarcodeRepeatInterval", config.repeatIntervalMs);
+    m_userData->setValue("BarcodeConfirmCount", config.confirmCount);
+    m_userData->endGroup();
+    m_userData->sync();
+}
+
+BarcodeConfig Config::getBarcodeConfig()
+{
+    BarcodeConfig config;
+    m_userData->beginGroup(GROUP_COMMON);
+    config.enabled = m_userData->value("BarcodeEnabled", config.enabled).toBool();
+    config.scanMode = m_userData->value("BarcodeScanMode", config.scanMode).toInt();
+    config.soundEnabled = m_userData->value("BarcodeSoundEnabled", config.soundEnabled).toBool();
+    config.windowOnTop = m_userData->value("BarcodeWindowOnTop", config.windowOnTop).toBool();
+    config.formatMode = m_userData->value("BarcodeFormatMode", config.formatMode).toInt();
+    config.useRegion = m_userData->value("BarcodeUseRegion", config.useRegion).toBool();
+    config.regionX = m_userData->value("BarcodeRegionX", config.regionX).toDouble();
+    config.regionY = m_userData->value("BarcodeRegionY", config.regionY).toDouble();
+    config.regionW = m_userData->value("BarcodeRegionW", config.regionW).toDouble();
+    config.regionH = m_userData->value("BarcodeRegionH", config.regionH).toDouble();
+    config.appendEnter = m_userData->value("BarcodeAppendEnter", config.appendEnter).toBool();
+    config.restoreFocus = m_userData->value("BarcodeRestoreFocus", config.restoreFocus).toBool();
+    config.repeatIntervalMs = m_userData->value("BarcodeRepeatInterval", config.repeatIntervalMs).toInt();
+    config.confirmCount = m_userData->value("BarcodeConfirmCount", config.confirmCount).toInt();
+    m_userData->endGroup();
+    return config;
 }
 
 UserBootConfig Config::getUserBootConfig()

@@ -202,6 +202,7 @@ int main(int argc, char *argv[])
 
 void installTranslator()
 {
+    static QTranslator qtTranslator;
     static QTranslator translator;
     QLocale locale;
     QLocale::Language language = locale.language();
@@ -220,6 +221,9 @@ void installTranslator()
     switch (language) {
     case QLocale::Chinese:
         languagePath += "zh_CN.qm";
+        if (qtTranslator.load(":/i18n/qtbase_zh_CN.qm")) {
+            qApp->installTranslator(&qtTranslator);
+        }
         break;
     case QLocale::Japanese:
         languagePath += "ja_JP.qm";

@@ -676,5 +676,13 @@
         <source>Encoder Settings...</source>
         <translation>编码器设置...</translation>
     </message>
+    <message>
+        <source>barcode scanner enabled</source>
+        <translation>扫码枪已启用</translation>
+    </message>
+    <message>
+        <source>barcode scanner disabled</source>
+        <translation>扫码枪已关闭</translation>
+    </message>
 </context>
 </TS>
