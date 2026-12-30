@@ -42,6 +42,7 @@ private slots:
     void on_useRegionCheck_toggled(bool checked);
     void on_selectRegionBtn_clicked();
     void on_clearRegionBtn_clicked();
+    void on_centerRegionBtn_clicked();
     void on_refreshFrameBtn_clicked();
 
 private:

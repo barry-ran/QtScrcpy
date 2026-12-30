@@ -67,6 +67,7 @@ void BarcodeConfigDialog::updateControls()
     ui->selectRegionBtn->setEnabled(on && ui->useRegionCheck->isChecked());
     ui->refreshFrameBtn->setEnabled(on && ui->useRegionCheck->isChecked());
     ui->clearRegionBtn->setEnabled(on && ui->useRegionCheck->isChecked());
+    ui->centerRegionBtn->setEnabled(on && ui->useRegionCheck->isChecked());
     ui->appendEnterCheck->setEnabled(on);
     ui->restoreFocusCheck->setEnabled(on);
     ui->intervalSpin->setEnabled(on);
@@ -96,6 +97,14 @@ void BarcodeConfigDialog::on_clearRegionBtn_clicked()
 {
     m_region = QRectF(0.0, 0.0, 1.0, 1.0);
     m_useRegion = false;
+    updateRegionText();
+}
+
+void BarcodeConfigDialog::on_centerRegionBtn_clicked()
+{
+    // 保持区域宽高不变，把区域中心移动到画面正中 (0.5, 0.5)
+    m_region = m_region.normalized();
+    m_region.moveCenter(QPointF(0.5, 0.5));
     updateRegionText();
 }
 
@@ -167,7 +176,18 @@ BarcodeRegionDialog::BarcodeRegionDialog(const QPixmap &frame, const QRectF &reg
 
     auto *bar = new QWidget(this);
     bar->setFixedHeight(44);
-    bar->setStyleSheet("background-color: #252525;");
+    // 深色操作栏设计令牌：底栏 #252525 / 次级按钮 #333+边框 #5a5a5a / 主按钮 #0078d4 / 提示文字 #a6a6a6
+    bar->setStyleSheet(
+        "QWidget#barcodeRegionBar { background-color: #252525; }"
+        "QLabel { color: #a6a6a6; }"
+        "QPushButton { background-color: #333333; color: #ffffff; border: 1px solid #5a5a5a;"
+        "  border-radius: 4px; padding: 5px 16px; }"
+        "QPushButton:hover { background-color: #404040; border-color: #0078d4; }"
+        "QPushButton:pressed { background-color: #2b2b2b; border-color: #0078d4; }"
+        "QPushButton#primaryBtn { background-color: #0078d4; border: 1px solid #0078d4; font-weight: 600; }"
+        "QPushButton#primaryBtn:hover { background-color: #1084d8; }"
+        "QPushButton#primaryBtn:pressed { background-color: #0068b8; }");
+    bar->setObjectName("barcodeRegionBar");
     auto *btnLayout = new QHBoxLayout(bar);
     btnLayout->setContentsMargins(8, 6, 8, 6);
 
@@ -180,7 +200,17 @@ BarcodeRegionDialog::BarcodeRegionDialog(const QPixmap &frame, const QRectF &reg
     btnLayout->addWidget(m_refreshBtn);
     auto *fullBtn = new QPushButton(QStringLiteral("全画面"), bar);
     btnLayout->addWidget(fullBtn);
+    auto *centerBtn = new QPushButton(QStringLiteral("居中"), bar);
+    centerBtn->setToolTip(QStringLiteral("保持区域大小不变，将区域移动到画面正中"));
+    btnLayout->addWidget(centerBtn);
+    connect(centerBtn, &QPushButton::clicked, this, [this]() {
+        m_region = m_region.normalized();
+        m_region.moveCenter(QPointF(0.5, 0.5));
+        emit regionSelected(m_region);
+        update();
+    });
     auto *okBtn = new QPushButton(QStringLiteral("确定"), bar);
+    okBtn->setObjectName("primaryBtn");  // 主按钮：主题蓝实底，与次级按钮形成层级
     btnLayout->addWidget(okBtn);
     auto *cancelBtn = new QPushButton(QStringLiteral("取消"), bar);
     btnLayout->addWidget(cancelBtn);
