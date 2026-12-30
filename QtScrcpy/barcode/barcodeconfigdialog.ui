@@ -1,0 +1,284 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>BarcodeConfigDialog</class>
+ <widget class="QDialog" name="BarcodeConfigDialog">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>520</width>
+    <height>400</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>扫码枪设置</string>
+  </property>
+  <layout class="QVBoxLayout" name="verticalLayout">
+   <item>
+    <widget class="QCheckBox" name="enabledCheck">
+     <property name="text">
+      <string>启用条码识别（设备连接后自动生效）</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QGroupBox" name="scanModeGroup">
+     <property name="title">
+      <string>识别模式</string>
+     </property>
+     <layout class="QFormLayout" name="formLayoutMode">
+      <item row="0" column="0">
+       <widget class="QLabel" name="modeLabel">
+        <property name="text">
+         <string>触发方式：</string>
+        </property>
+       </widget>
+      </item>
+      <item row="0" column="1">
+       <widget class="QComboBox" name="modeBox">
+        <item>
+         <property name="text">
+          <string>自动模式（连续识别摄像头画面）</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>音量键触发（按设备音量 + / - 识别）</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>点击屏幕触发（点击摄像头画面任意位置识别）</string>
+         </property>
+        </item>
+       </widget>
+      </item>
+      <item row="1" column="0" colspan="2">
+       <widget class="QCheckBox" name="soundCheck">
+        <property name="text">
+         <string>声音反馈（识别成功/失败提示音）</string>
+        </property>
+       </widget>
+      </item>
+      <item row="2" column="0" colspan="2">
+       <widget class="QCheckBox" name="onTopCheck">
+        <property name="text">
+         <string>摄像头窗口置顶（不显示工具栏时也生效）</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QGroupBox" name="groupBox">
+     <property name="title">
+      <string>识别设置</string>
+     </property>
+     <layout class="QFormLayout" name="formLayout">
+      <item row="0" column="0">
+       <widget class="QLabel" name="label">
+        <property name="text">
+         <string>码制：</string>
+        </property>
+       </widget>
+      </item>
+      <item row="0" column="1">
+       <widget class="QComboBox" name="formatBox">
+        <item>
+         <property name="text">
+          <string>一维码 + 二维码（全部）</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>仅一维码（EAN/UPC/Code128/Code39/ITF 等）</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>仅二维码（QR/DataMatrix/PDF417/Aztec 等）</string>
+         </property>
+        </item>
+       </widget>
+      </item>
+      <item row="1" column="0">
+       <widget class="QCheckBox" name="useRegionCheck">
+        <property name="text">
+         <string>只识别指定区域</string>
+        </property>
+       </widget>
+      </item>
+      <item row="1" column="1">
+       <layout class="QHBoxLayout" name="horizontalLayout">
+        <item>
+         <widget class="QLabel" name="regionLabel">
+          <property name="text">
+           <string>0.0%, 0.0%  100.0% x 100.0%</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="selectRegionBtn">
+          <property name="text">
+           <string>框选区域...</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="refreshFrameBtn">
+          <property name="toolTip">
+           <string>重新获取手机摄像头当前画面</string>
+          </property>
+          <property name="text">
+           <string>重新获取画面</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="clearRegionBtn">
+          <property name="text">
+           <string>全画面</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="centerRegionBtn">
+          <property name="toolTip">
+           <string>保持区域大小不变，将区域移动到画面正中</string>
+          </property>
+          <property name="text">
+           <string>居中</string>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <widget class="QGroupBox" name="groupBox_2">
+     <property name="title">
+      <string>PC 扫码枪输出</string>
+     </property>
+     <layout class="QFormLayout" name="formLayout_2">
+      <item row="0" column="0" colspan="2">
+       <widget class="QCheckBox" name="appendEnterCheck">
+        <property name="text">
+         <string>识别后自动追加回车（模拟扫码枪结束符）</string>
+        </property>
+       </widget>
+      </item>
+      <item row="1" column="0" colspan="2">
+       <widget class="QCheckBox" name="restoreFocusCheck">
+        <property name="text">
+         <string>输入前自动切回上一个 PC 窗口</string>
+        </property>
+       </widget>
+      </item>
+      <item row="2" column="0">
+       <widget class="QLabel" name="label_2">
+        <property name="text">
+         <string>重复过滤（毫秒）：</string>
+        </property>
+       </widget>
+      </item>
+      <item row="2" column="1">
+       <widget class="QSpinBox" name="intervalSpin">
+        <property name="minimum">
+         <number>0</number>
+        </property>
+        <property name="maximum">
+         <number>60000</number>
+        </property>
+        <property name="value">
+         <number>400</number>
+        </property>
+       </widget>
+      </item>
+      <item row="3" column="0">
+       <widget class="QLabel" name="confirmLabel">
+        <property name="text">
+         <string>连续确认次数：</string>
+        </property>
+       </widget>
+      </item>
+      <item row="3" column="1">
+       <widget class="QSpinBox" name="confirmSpin">
+        <property name="minimum">
+         <number>1</number>
+        </property>
+        <property name="maximum">
+         <number>10</number>
+        </property>
+        <property name="value">
+         <number>3</number>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <spacer name="verticalSpacer">
+     <property name="orientation">
+      <enum>Qt::Vertical</enum>
+     </property>
+     <property name="sizeHint" stdset="0">
+      <size>
+       <width>20</width>
+       <height>20</height>
+      </size>
+     </property>
+    </spacer>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="buttonLayout">
+     <item>
+      <spacer name="buttonSpacer">
+       <property name="orientation">
+        <enum>Qt::Horizontal</enum>
+       </property>
+       <property name="sizeHint" stdset="0">
+        <size>
+         <width>40</width>
+         <height>20</height>
+        </size>
+       </property>
+      </spacer>
+     </item>
+     <item>
+      <widget class="QPushButton" name="okBtn">
+       <property name="text">
+        <string>确定</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="cancelBtn">
+       <property name="text">
+        <string>取消</string>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections>
+  <connection>
+   <sender>okBtn</sender>
+   <signal>clicked()</signal>
+   <receiver>BarcodeConfigDialog</receiver>
+   <slot>accept()</slot>
+  </connection>
+  <connection>
+   <sender>cancelBtn</sender>
+   <signal>clicked()</signal>
+   <receiver>BarcodeConfigDialog</receiver>
+   <slot>reject()</slot>
+  </connection>
+ </connections>
+</ui>

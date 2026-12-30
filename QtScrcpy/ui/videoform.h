@@ -1,11 +1,14 @@
 #ifndef VIDEOFORM_H
 #define VIDEOFORM_H
 
+#include <QMutex>
+#include <QImage>
 #include <QPointer>
 #include <QTimer>
 #include <QWidget>
 
 #include "../QtScrcpyCore/include/QtScrcpyCore.h"
+#include "barcode/barcodeconfig.h"
 
 namespace Ui
 {
@@ -17,6 +20,12 @@ class FileHandler;
 class QYUVOpenGLWidget;
 class QLabel;
 class MetalVideoWidget;
+class BarcodeScanner;
+class BarcodeInjector;
+class BarcodeRegionOverlay;
+class BarcodeFeedback;
+class BarcodeDeviceInputListener;
+struct BarcodeConfig;
 class VideoForm : public QWidget, public qsc::DeviceObserver
 {
     Q_OBJECT
@@ -35,6 +44,11 @@ public:
     void showFPS(bool show);
     void switchFullScreen();
     bool isHost();
+    void applyBarcodeConfig(const BarcodeConfig &config);
+    void triggerBarcodeScan();
+    void captureScannerTargetWindow();
+    QPixmap grabCurrentFrame() const;
+    QPixmap grabLastYFrame() const;
 
 private:
     void onFrame(int width, int height, uint8_t* dataY, uint8_t* dataU, uint8_t* dataV,
@@ -60,6 +74,7 @@ private:
     bool isRectOnAnyScreen(const QRect &rect) const;
 
 protected:
+    bool eventFilter(QObject *watched, QEvent *event) override;
     void mousePressEvent(QMouseEvent *event) override;
     void mouseReleaseEvent(QMouseEvent *event) override;
     void mouseMoveEvent(QMouseEvent *event) override;
@@ -83,6 +98,7 @@ private:
     QWidget* videoWidget() const;
     // 是否使用 Metal 渲染路径
     bool isMetalMode() const;
+    void processBarcodeFrame(int width, int height, const uint8_t *dataY, int linesizeY);
 
     // ui
     Ui::videoForm *ui;
@@ -112,6 +128,28 @@ private:
 
     //Whether to display the toolbar when connecting a device.
     bool show_toolbar = true;
+
+    // barcode scanner
+    BarcodeScanner *m_barcodeScanner = nullptr;
+    BarcodeInjector *m_barcodeInjector = nullptr;
+    BarcodeRegionOverlay *m_barcodeOverlay = nullptr;
+    BarcodeFeedback *m_barcodeFeedback = nullptr;
+    BarcodeDeviceInputListener *m_volumeListener = nullptr;
+    QTimer m_triggerTimer;
+    qint64 m_triggerDeadline = 0;
+    bool m_onTopByConfig = false;
+    BarcodeConfig m_barcodeConfig;
+    QString m_lastBarcode;
+    QString m_candidateBarcode;
+    int m_candidateCount = 0;
+    qint64 m_lastBarcodeTime = 0;
+    qint64 m_lastScanTime = 0;
+    qint64 m_lastPreviewTime = 0;
+    bool m_barcodeActive = false;
+    mutable QMutex m_barcodeMutex;
+    QByteArray m_lastFrameY;
+    QSize m_lastFrameSize;
+    int m_lastFrameLinesize = 0;
 };
 
 #endif // VIDEOFORM_H

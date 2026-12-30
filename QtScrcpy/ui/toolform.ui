@@ -224,6 +224,16 @@
     </widget>
    </item>
    <item>
+    <widget class="QPushButton" name="onTopBtn">
+     <property name="toolTip">
+      <string>窗口置顶</string>
+     </property>
+     <property name="text">
+      <string/>
+     </property>
+    </widget>
+   </item>
+   <item>
     <widget class="QPushButton" name="clipboardBtn">
      <property name="toolTip">
       <string>copy clipboard text</string>

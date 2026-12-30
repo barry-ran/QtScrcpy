@@ -7,12 +7,16 @@ on:
       - '!QtScrcpy/res/**'
       - '.github/workflows/windows.yml'
       - 'ci/win**'
+      - 'ci/**'
   pull_request:
     paths:
       - 'QtScrcpy/**'
       - '!QtScrcpy/res/**'
       - '.github/workflows/windows.yml'
       - 'ci/win**'
+      - 'ci/**'
+      - 'CMakeLists.txt'
+      - 'third_party/**'
 jobs:
   build:
     name: Build

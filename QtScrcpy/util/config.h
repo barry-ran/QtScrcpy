@@ -7,6 +7,8 @@
 #include <QRect>
 #include <QVariant>
 
+#include "barcode/barcodeconfig.h"
+
 struct UserBootConfig
 {
     QString recordPath = "";
@@ -72,6 +74,8 @@ public:
     // user data:common
     void setUserBootConfig(const UserBootConfig &config);
     UserBootConfig getUserBootConfig();
+    void setBarcodeConfig(const BarcodeConfig &config);
+    BarcodeConfig getBarcodeConfig();
     void setTrayMessageShown(bool shown);
     bool getTrayMessageShown();
 

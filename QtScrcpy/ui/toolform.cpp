@@ -3,6 +3,7 @@
 #include <QMouseEvent>
 #include <QShowEvent>
 
+#include "config.h"
 #include "iconhelper.h"
 #include "toolform.h"
 #include "ui_toolform.h"
@@ -18,6 +19,26 @@ ToolForm::ToolForm(QWidget *adsorbWidget, AdsorbPositions adsorbPos) : MagneticW
     updateGroupControl();
 
     initStyle();
+    m_onTop = Config::getInstance().getBarcodeConfig().windowOnTop;
+    if (m_onTop) {
+        setWindowFlag(Qt::WindowStaysOnTopHint, true);
+    }
+    updateOnTopStyle();
+}
+
+void ToolForm::updateOnTopStyle()
+{
+    ui->onTopBtn->setStyleSheet(m_onTop ? "color: #00e676;" : "");
+    ui->onTopBtn->setToolTip(m_onTop ? QStringLiteral("取消窗口置顶") : QStringLiteral("窗口置顶"));
+}
+
+void ToolForm::setOnTop(bool onTop)
+{
+    if (m_onTop == onTop) {
+        return;
+    }
+    m_onTop = onTop;
+    updateOnTopStyle();
 }
 
 ToolForm::~ToolForm()
@@ -59,6 +80,7 @@ void ToolForm::updateCameraMode()
     ui->cameraTorchBtn->setVisible(camera);
     ui->cameraZoomOutBtn->setVisible(camera);
     ui->cameraZoomInBtn->setVisible(camera);
+    ui->onTopBtn->setVisible(true);
 }
 
 void ToolForm::initStyle()
@@ -84,6 +106,7 @@ void ToolForm::initStyle()
     IconHelper::Instance()->SetIcon(ui->cameraTorchBtn, QChar(0xf0eb), 15);
     IconHelper::Instance()->SetIcon(ui->cameraZoomOutBtn, QChar(0xf010), 15);
     IconHelper::Instance()->SetIcon(ui->cameraZoomInBtn, QChar(0xf00e), 15);
+    IconHelper::Instance()->SetIcon(ui->onTopBtn, QChar(0xf08d), 15);
 }
 
 void ToolForm::updateGroupControl()
@@ -314,4 +337,18 @@ void ToolForm::on_clipboardBtn_clicked()
         return;
     }
     device->requestDeviceClipboard();
+}
+
+void ToolForm::on_onTopBtn_clicked()
+{
+    auto *video = qobject_cast<VideoForm *>(parent());
+    if (!video) {
+        return;
+    }
+    m_onTop = !m_onTop;
+    video->staysOnTop(m_onTop);
+    BarcodeConfig cfg = Config::getInstance().getBarcodeConfig();
+    cfg.windowOnTop = m_onTop;
+    Config::getInstance().setBarcodeConfig(cfg);
+    updateOnTopStyle();
 }

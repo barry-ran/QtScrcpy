@@ -20,6 +20,7 @@ namespace Ui
     class Widget;
 }
 
+class VideoForm;
 class QYUVOpenGLWidget;
 class QComboBox;
 class QLineEdit;
@@ -81,6 +82,7 @@ private slots:
 
     void on_videoSourceBox_currentIndexChanged(int index);
     void on_refreshCameraBtn_clicked();
+    void on_barcodeSettingBtn_clicked();
 
     void showIpEditMenu(const QPoint &pos);
 
@@ -110,6 +112,7 @@ private:
 
     void showPortEditMenu(const QPoint &pos);
     void syncPresetLevelToUi();
+    QList<VideoForm *> videoForms() const;
 
 protected:
     void closeEvent(QCloseEvent *event);
@@ -146,6 +149,7 @@ private:
     QAction *m_quit;
     AudioOutput m_audioOutput;
     QTimer m_autoUpdatetimer;
+    QTimer m_scannerFocusTimer;
     quint32 m_prevBitRate = 2000000;
     int m_prevMaxSizeIndex = 0;
     QPointer<PresetConfigDialog> m_presetDialog;

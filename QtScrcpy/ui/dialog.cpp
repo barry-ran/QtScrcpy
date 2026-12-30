@@ -30,11 +30,14 @@
 #include <QVBoxLayout>
 #include <QUrl>
 
+#include "barcode/barcodeconfigdialog.h"
+#include "barcode/barcodeinjector.h"
 #include "config.h"
 #include "dialog.h"
 #include "ui_dialog.h"
 #include "videoform.h"
 #include "../groupcontroller/groupcontroller.h"
+#include "mousetap/mousetap.h"
 
 #ifdef Q_OS_WIN32
 #include "../util/winutils.h"
@@ -115,6 +118,20 @@ Dialog::Dialog(QWidget *parent) : QWidget(parent), ui(new Ui::Widget)
         ui->decodeModeBox->setCurrentIndex(0);
     }
 #endif
+
+    // 定期记录 PC 前台业务窗口，确保扫码结果可输入到目标光标处
+    connect(&m_scannerFocusTimer, &QTimer::timeout, this, [this]() {
+        if (!Config::getInstance().getBarcodeConfig().enabled) {
+            return;
+        }
+        for (auto *videoForm : videoForms()) {
+            if (auto *injector = videoForm->findChild<BarcodeInjector *>()) {
+                injector->captureTargetWindow();
+            }
+        }
+    });
+    m_scannerFocusTimer.setInterval(300);
+    m_scannerFocusTimer.start();
 
     on_useSingleModeCheck_clicked();
     if (QScreen *screen = QGuiApplication::primaryScreen()) {
@@ -1253,6 +1270,60 @@ void Dialog::getIPbyIp()
     m_adb.execute(ui->serialBox->currentText().trimmed(), adbArgs);
 }
 
+QList<VideoForm *> Dialog::videoForms() const
+{
+    // VideoForm 是无父对象的顶层窗口，不能通过 findChildren 查找
+    QList<VideoForm *> forms;
+    if (!qApp) {
+        return forms;
+    }
+    for (QWidget *w : qApp->topLevelWidgets()) {
+        if (auto *vf = qobject_cast<VideoForm *>(w)) {
+            forms.append(vf);
+        }
+    }
+    return forms;
+}
+
+void Dialog::on_barcodeSettingBtn_clicked()
+{
+    // 释放可能残留的鼠标锁定/捕获，避免设置窗口出现后主界面无法操作
+#ifdef Q_OS_WIN32
+    MouseTap::getInstance()->enableMouseEventTap(QRect(), false);
+#endif
+
+    BarcodeFrameProvider frameProvider = [this]() -> QPixmap {
+        for (auto *videoForm : videoForms()) {
+            QPixmap frame = videoForm->grabLastYFrame();
+            if (!frame.isNull()) {
+                return frame;
+            }
+            frame = videoForm->grabCurrentFrame();
+            if (!frame.isNull()) {
+                return frame;
+            }
+        }
+        return QPixmap();
+    };
+    QPixmap preview = frameProvider();
+
+    // 使用非模态窗口：绝不阻塞主界面事件循环
+    auto *dlg = new BarcodeConfigDialog(Config::getInstance().getBarcodeConfig(), this, preview, frameProvider);
+    dlg->setAttribute(Qt::WA_DeleteOnClose);
+    dlg->setModal(false);
+    connect(dlg, &QDialog::accepted, this, [this, dlg]() {
+        BarcodeConfig cfg = dlg->config();
+        Config::getInstance().setBarcodeConfig(cfg);
+        for (auto *videoForm : videoForms()) {
+            videoForm->applyBarcodeConfig(cfg);
+        }
+        outLog(cfg.enabled ? QStringLiteral("扫码枪已启用") : QStringLiteral("扫码枪已关闭"));
+    });
+    dlg->show();
+    dlg->raise();
+    dlg->activateWindow();
+}
+
 void Dialog::onDeviceConnected(bool success, const QString &serial, const QString &deviceName, const QSize &size)
 {
     Q_UNUSED(deviceName);
@@ -1260,7 +1331,10 @@ void Dialog::onDeviceConnected(bool success, const QString &serial, const QStrin
         return;
     }
     auto videoForm = new VideoForm(ui->framelessCheck->isChecked(), Config::getInstance().getSkin(), ui->showToolbar->isChecked(), ui->decodeModeBox->currentIndex());
+    // 记录连接 device 前的 PC 前台窗口，作为扫码输入目标（避免 QtScrcpy 抢焦点）
+    videoForm->captureScannerTargetWindow();
     videoForm->setSerial(serial);
+    videoForm->applyBarcodeConfig(Config::getInstance().getBarcodeConfig());
 
     qsc::IDeviceManage::getInstance().getDevice(serial)->setUserData(static_cast<void*>(videoForm));
     qsc::IDeviceManage::getInstance().getDevice(serial)->registerDeviceObserver(videoForm);
